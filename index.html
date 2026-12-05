@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BTC Up or Down 5m - Binance Prediction</title>
+<title>BTC Up or Down 5m - Sim</title>
 <style>
-:root{--bg-main:#181A20;--bg-card:#1E2329;--bg-input:#2B3139;--bg-hover:#363C45;--border-color:#2B3139;--text-primary:#EAECEF;--text-secondary:#848E9C;--green:#0ECB81;--green-bg:rgba(14,203,129,0.12);--red:#F6465D;--red-bg:rgba(246,70,93,0.12);--yellow:#F0B90B;--orange-line:#F7931A}
+:root{--bg-main:#181A20;--bg-card:#1E2329;--bg-input:#2B3139;--border-color:#2B3139;--text-primary:#EAECEF;--text-secondary:#848E9C;--green:#0ECB81;--green-bg:rgba(14,203,129,0.12);--red:#F6465D;--red-bg:rgba(246,70,93,0.12);--yellow:#F0B90B;--orange-line:#F7931A}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{background:var(--bg-main);color:var(--text-primary);font-size:14px;line-height:1.4;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px;overflow-x:hidden}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;background:var(--bg-main);z-index:50}
-.topbar-left{display:flex;align-items:center;gap:10px}
 .market-badge{position:relative;width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#F7931A,#D97706);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px}
 .market-badge span{position:absolute;bottom:-3px;background:#F0B90B;color:#181A20;font-size:8px;font-weight:800;padding:0 3px;border-radius:2px}
 .market-title{font-size:16px;font-weight:700}
@@ -17,10 +16,9 @@ body{background:var(--bg-main);color:var(--text-primary);font-size:14px;line-hei
 .conn-dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
 .exp-row{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px;font-size:12px;color:var(--text-secondary)}
 .exp-row strong{color:var(--text-primary);font-weight:500}
-.rules-btn{background:var(--bg-input);color:var(--text-primary);border:none;border-radius:6px;padding:4px 10px;font-size:12px}
 .metrics-grid{display:grid;grid-template-columns:1.1fr 1.2fr 0.8fr;padding:0 16px 10px;align-items:end}
 .metric-label{font-size:11px;color:var(--text-secondary);margin-bottom:3px}
-.metric-val{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.metric-val{font-size:17px;font-weight:700}
 .metric-val.orange{color:var(--orange-line)}
 .metric-val.red{color:var(--red)}
 .diff-tag{font-size:11px;font-weight:600;margin-left:3px}
@@ -28,17 +26,12 @@ body{background:var(--bg-main);color:var(--text-primary);font-size:14px;line-hei
 .countdown-val{font-size:18px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
 .chart-wrap{position:relative;width:100%;height:165px;padding:0 8px;margin-bottom:8px}
 canvas#priceChart{width:100%;height:100%;display:block}
-.rounds-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 14px;gap:6px;overflow-x:auto}
-.round-pill{background:transparent;border:1px solid transparent;color:var(--text-secondary);padding:5px 10px;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap}
-.round-pill.active{background:var(--bg-input);color:var(--text-primary);border-color:#3E4551}
-.round-pill .live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:4px;vertical-align:middle}
 .trade-card{background:var(--bg-card);margin:0 12px;border-radius:16px;padding:16px;border:1px solid #262B33}
 .trade-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .side-tabs{display:flex;background:var(--bg-main);border-radius:8px;padding:2px}
 .side-tab{padding:6px 18px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:13px;border-radius:6px}
 .side-tab.active.buy{background:var(--bg-input);color:var(--green)}
 .side-tab.active.sell{background:var(--bg-input);color:var(--red)}
-.order-type-btn{background:transparent;border:none;color:var(--text-primary);font-size:13px;font-weight:600;padding:4px 8px}
 .outcome-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .outcome-btn{background:var(--bg-main);border:1.5px solid var(--border-color);border-radius:10px;padding:14px 10px;text-align:center}
 .outcome-btn.up.selected{border-color:var(--green);background:rgba(14,203,129,0.08)}
@@ -48,21 +41,7 @@ canvas#priceChart{width:100%;height:100%;display:block}
 .outcome-btn.down .outcome-icon{color:var(--red)}
 .outcome-name{font-size:15px;font-weight:700}
 .outcome-prob{font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
-.ob-box{background:var(--bg-main);border-radius:8px;margin-bottom:12px;border:1px solid var(--border-color);overflow:hidden}
-.ob-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:13px;font-weight:600}
-.ob-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
-.pp-tag{background:rgba(139,92,246,0.2);color:#A78BFA;border:1px solid rgba(139,92,246,0.4);font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px}
-.ob-content{display:none;padding:8px 12px 12px;border-top:1px solid var(--border-color);font-size:11px}
-.ob-content.open{display:block}
-.ob-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ob-row{display:flex;justify-content:space-between;padding:3px 4px;border-radius:3px;font-variant-numeric:tabular-nums}
-.ob-bid{color:var(--green)}
-.ob-ask{color:var(--red)}
 .input-panel{background:var(--bg-main);border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid var(--border-color)}
-.limit-row{display:none;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border-color)}
-.limit-row.show{display:flex}
-.limit-input-box{display:flex;align-items:center;background:var(--bg-input);border-radius:6px;padding:4px 8px;gap:6px}
-.limit-input-box input{width:55px;background:transparent;border:none;color:var(--text-primary);font-size:15px;font-weight:700;text-align:right;outline:none}
 .amount-top{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
 .amount-mid{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .amount-input{width:55%;background:transparent;border:none;color:var(--text-primary);font-size:22px;font-weight:700;outline:none}
@@ -74,7 +53,6 @@ canvas#priceChart{width:100%;height:100%;display:block}
 .max-btn{background:transparent;border:none;color:var(--yellow);font-weight:700;font-size:12px}
 .submit-btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:700;background:var(--green);color:#181A20}
 .submit-btn.sell-mode{background:var(--red);color:#fff}
-.summary-strip{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-color);font-size:11px;color:var(--text-secondary)}
 .portfolio-section{margin-top:16px;padding:0 16px}
 .port-tabs{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--border-color);padding-bottom:8px;margin-bottom:12px}
 .port-tab{background:none;border:none;color:var(--text-secondary);font-size:13px;font-weight:600;position:relative;padding-bottom:6px}
@@ -85,7 +63,6 @@ canvas#priceChart{width:100%;height:100%;display:block}
 .badge-up{background:var(--green-bg);color:var(--green);padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
 .badge-down{background:var(--red-bg);color:var(--red);padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
 .pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;margin-top:8px}
-.pos-action-btn{margin-top:10px;width:100%;padding:7px;background:var(--bg-input);border:1px solid #3E4551;color:var(--text-primary);border-radius:6px;font-size:12px;font-weight:600}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#2B3139;color:var(--text-primary);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid #474D57;z-index:200;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.5);max-width:90%}
 #diagBar{position:fixed;bottom:0;left:0;right:0;background:#2B3139;color:#EAECEF;font-size:10px;padding:4px 8px;z-index:150;border-top:1px solid #474D57;display:flex;justify-content:space-between;font-family:monospace}
 #diagBar.err{background:#5a1a22;color:#fff}
@@ -95,14 +72,11 @@ canvas#priceChart{width:100%;height:100%;display:block}
 <div id="toast" class="toast"></div>
 
 <div class="topbar">
-  <div class="topbar-left">
+  <div style="display:flex;align-items:center;gap:10px">
     <div class="market-badge">B<span>5min</span></div>
     <div class="market-title">BTC Up or Down 5m</div>
   </div>
-  <div style="display:flex;gap:14px;align-items:center;color:var(--text-secondary)">
-    <span id="connDot" class="conn-dot"></span>
-    <span style="font-size:16px">&#9432;</span>
-  </div>
+  <span id="connDot" class="conn-dot"></span>
 </div>
 
 <div class="exp-row">
@@ -127,12 +101,6 @@ canvas#priceChart{width:100%;height:100%;display:block}
 
 <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
 
-<div class="rounds-bar">
-  <span class="round-pill" id="pillCurrent"><span class="live-dot"></span><span id="pillCurrentTime">--:--</span></span>
-  <span class="round-pill" id="pillNext1">--:--</span>
-  <span class="round-pill" id="pillNext2">--:--</span>
-</div>
-
 <div class="trade-card">
   <div class="trade-header">
     <div class="side-tabs">
@@ -152,19 +120,6 @@ canvas#priceChart{width:100%;height:100%;display:block}
       <div class="outcome-icon">&#8600;</div>
       <div class="outcome-name">Down</div>
       <div class="outcome-prob" id="probDown">--%</div>
-    </div>
-  </div>
-
-  <div class="ob-box">
-    <div class="ob-header" onclick="document.getElementById('obContent').classList.toggle('open')">
-      <span>Order Book</span>
-      <div class="ob-badge"><span class="pp-tag">PP</span><span id="obSpreadInfo">--</span></div>
-    </div>
-    <div id="obContent" class="ob-content">
-      <div class="ob-cols">
-        <div><div style="color:var(--text-secondary);margin-bottom:4px">Bid</div><div id="obBidsList"></div></div>
-        <div><div style="color:var(--text-secondary);margin-bottom:4px">Ask</div><div id="obAsksList"></div></div>
-      </div>
     </div>
   </div>
 
@@ -188,12 +143,6 @@ canvas#priceChart{width:100%;height:100%;display:block}
   </div>
 
   <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Buy Up</button>
-
-  <div class="summary-strip">
-    <span>Fee 0.2%</span>
-    <span id="estSharesText">- Shares</span>
-    <span id="estMultText">-x</span>
-  </div>
 </div>
 
 <div class="portfolio-section">
@@ -211,398 +160,230 @@ canvas#priceChart{width:100%;height:100%;display:block}
 </div>
 
 <script>
-// ===================== ESTADO =====================
-window.APP = {
-  ws: null,
-  connected: false,
-  lastTick: 0,
-  reconnectTimer: null,
-  side: 'BUY',
-  outcome: 'UP',
-  activeTab: 'positions',
-  market: { current_price: 0, price_to_beat: 0, expiration_str: '--:--:--', expiration_ts: 0, round_id: '', history: [], up_ask: 0.5, up_bid: 0.49, down_ask: 0.5, down_bid: 0.49, orderbook: { UP: { bids: [], asks: [] }, DOWN: { bids: [], asks: [] } } },
+// ===== CONFIGURACIÓN: cambia esta URL si tu servidor está en otro sitio =====
+var SERVER_WS = "wss://binance-sim.onrender.com/ws";
+
+var APP = {
+  ws: null, connected: false, lastTick: 0, reconnectTimer: null,
+  side: 'BUY', outcome: 'UP', activeTab: 'positions',
+  market: { current_price: 0, price_to_beat: 0, expiration_str: '--:--:--', expiration_ts: 0, round_id: '', history: [], up_ask: 0.5, up_bid: 0.49, down_ask: 0.5, down_bid: 0.49 },
   wallet: { balance: 137.46, positions: [], open_orders: [], closed: [] }
 };
 
-const $ = (id) => document.getElementById(id);
-const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function diag(status, info, isErr) {
-  const bar = $('diagBar');
-  $('diagStatus').textContent = status;
-  $('diagInfo').textContent = info || '--';
-  bar.classList.toggle('err', !!isErr);
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function diag(s, i, err) {
+  $('diagStatus').textContent = s;
+  $('diagInfo').textContent = i || '--';
+  $('diagBar').className = err ? 'err' : '';
 }
-
 function toast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 2800);
+  var t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2800);
 }
 
-// ===================== WEBSOCKET =====================
 function connectWS() {
-  const A = window.APP;
-  if (A.ws && (A.ws.readyState === WebSocket.OPEN || A.ws.readyState === WebSocket.CONNECTING)) return;
+  if (APP.ws && (APP.ws.readyState === 0 || APP.ws.readyState === 1)) return;
+  diag('Conectando...', SERVER_WS);
+  try { APP.ws = new WebSocket(SERVER_WS); }
+  catch(e) { diag('Error WS', e.message, true); scheduleReconnect(); return; }
 
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const url = proto + '//' + location.host + '/ws';
-  diag('Conectando...', url);
-
-  try {
-    A.ws = new WebSocket(url);
-  } catch (e) {
-    diag('Error WS', e.message, true);
-    scheduleReconnect();
-    return;
-  }
-
-  A.ws.onopen = () => {
-    A.connected = true;
-    A.lastTick = Date.now();
+  APP.ws.onopen = function() {
+    APP.connected = true; APP.lastTick = Date.now();
     $('connDot').classList.add('online');
     diag('WS abierto', 'esperando TICKs...');
   };
-
-  A.ws.onmessage = (ev) => {
-    A.lastTick = Date.now();
-    if (!A.connected) { A.connected = true; $('connDot').classList.add('online'); }
-
-    let msg;
-    try { msg = JSON.parse(ev.data); } catch (e) { return; }
-
+  APP.ws.onmessage = function(ev) {
+    APP.lastTick = Date.now();
+    if (!APP.connected) { APP.connected = true; $('connDot').classList.add('online'); }
+    var msg;
+    try { msg = JSON.parse(ev.data); } catch(e) { return; }
     if (msg.type === 'TICK') {
-      if (msg.market) A.market = msg.market;
-      if (msg.wallet) A.wallet = msg.wallet;
+      if (msg.market) APP.market = msg.market;
+      if (msg.wallet) APP.wallet = msg.wallet;
       renderAll();
     } else if (msg.type === 'ORDER_RESULT' || msg.type === 'SETTLED') {
-      if (msg.wallet) A.wallet = msg.wallet;
+      if (msg.wallet) APP.wallet = msg.wallet;
       toast(msg.message);
       renderAll();
     }
   };
-
-  A.ws.onclose = (e) => {
-    A.connected = false;
+  APP.ws.onclose = function(e) {
+    APP.connected = false;
     $('connDot').classList.remove('online');
     diag('WS cerrado', 'code=' + e.code + ' reconectando...', true);
     scheduleReconnect();
   };
-
-  A.ws.onerror = () => {
-    diag('WS error', 'reintentando...', true);
-  };
+  APP.ws.onerror = function() { diag('WS error', 'reintentando...', true); };
 }
 
 function scheduleReconnect() {
-  const A = window.APP;
-  if (A.reconnectTimer) return;
-  A.reconnectTimer = setTimeout(() => {
-    A.reconnectTimer = null;
-    connectWS();
+  if (APP.reconnectTimer) return;
+  APP.reconnectTimer = setTimeout(function() {
+    APP.reconnectTimer = null; connectWS();
   }, 1500);
 }
 
-// Watchdog: si no llegan TICKs en 5s o WS cerrado, reconectar
-setInterval(() => {
-  const A = window.APP;
-  const closed = !A.ws || A.ws.readyState === WebSocket.CLOSED || A.ws.readyState === WebSocket.CLOSING;
-  const stale = A.lastTick && (Date.now() - A.lastTick) > 5000;
+setInterval(function() {
+  var closed = !APP.ws || APP.ws.readyState === 2 || APP.ws.readyState === 3;
+  var stale = APP.lastTick && (Date.now() - APP.lastTick) > 5000;
   if (closed || stale) {
-    try { A.ws && A.ws.close(); } catch (e) {}
-    A.connected = false;
+    try { APP.ws && APP.ws.close(); } catch(e) {}
+    APP.connected = false;
     $('connDot').classList.remove('online');
     diag('Watchdog', 'reconectando...', true);
     scheduleReconnect();
   }
 }, 1000);
 
-// ===================== RENDER =====================
 function renderAll() {
-  const A = window.APP;
-  const m = A.market;
-  const w = A.wallet;
-
+  var m = APP.market, w = APP.wallet;
   if (!m.current_price || m.current_price <= 0) {
-    diag('Esperando precio', 'el bot no ha recibido trades de Binance aún');
+    diag('Esperando precio', 'el bot no recibe trades de Binance');
     return;
   }
-
   diag('OK', 'price=' + fmt(m.current_price) + ' | round=' + (m.round_id || '--'));
-
-  // Precio actual
   $('currentPrice').textContent = '$' + fmt(m.current_price);
   $('currentPrice').className = 'metric-val ' + (m.price_to_beat && m.current_price < m.price_to_beat ? 'red' : 'orange');
-
-  // Price to beat
   if (m.price_to_beat > 0) {
     $('priceToBeat').textContent = '$' + fmt(m.price_to_beat);
-    const diff = m.current_price - m.price_to_beat;
+    var diff = m.current_price - m.price_to_beat;
     $('priceDiff').textContent = (diff >= 0 ? '+$' : '-$') + fmt(Math.abs(diff));
     $('priceDiff').style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
   }
-
-  // Expiración
   if (m.expiration_str) $('expDate').textContent = m.expiration_str;
   if (m.round_id) $('roundId').textContent = m.round_id.replace('btc-5m-', '');
-
-  // Pills
-  if (m.expiration_ts) {
-    const base = new Date(m.expiration_ts * 1000);
-    const hm = (d) => d.toTimeString().slice(0, 5);
-    $('pillCurrentTime').textContent = hm(base);
-    $('pillNext1').textContent = hm(new Date(base.getTime() + 300000));
-    $('pillNext2').textContent = hm(new Date(base.getTime() + 600000));
-  }
-
-  // Probabilidades
-  const isBuy = A.side === 'BUY';
-  const upP = Math.round((isBuy ? m.up_ask : m.up_bid) * 100);
-  const dnP = Math.round((isBuy ? m.down_ask : m.down_bid) * 100);
-  $('probUp').textContent = upP + '%';
-  $('probDown').textContent = dnP + '%';
-
-  // Balance
+  var isBuy = APP.side === 'BUY';
+  $('probUp').textContent = Math.round((isBuy ? m.up_ask : m.up_bid) * 100) + '%';
+  $('probDown').textContent = Math.round((isBuy ? m.down_ask : m.down_bid) * 100) + '%';
   $('avblBalance').textContent = fmt(w.balance) + ' USDT';
-
-  // Order book
-  renderOrderBook();
-
-  // Chart
-  drawChart();
-
-  // Quote
-  recalcQuote();
-
-  // Portfolio
-  renderPortfolio();
-}
-
-function renderOrderBook() {
-  const m = window.APP.market;
-  const ob = m.orderbook && m.orderbook[window.APP.outcome];
-  if (!ob) return;
-  const bestBid = ob.bids[0] ? ob.bids[0].price : 0;
-  const bestAsk = ob.asks[0] ? ob.asks[0].price : 0;
-  $('obSpreadInfo').textContent = 'Spread ' + Math.max(1, Math.round((bestAsk - bestBid) * 100)) + '%';
-
-  $('obBidsList').innerHTML = ob.bids.slice(0, 5).map(b =>
-    '<div class="ob-row"><span class="ob-bid">' + Math.round(b.price * 100) + '&#162;</span><span>' + Number(b.size).toFixed(1) + '</span></div>'
-  ).join('');
-
-  $('obAsksList').innerHTML = ob.asks.slice(0, 5).map(a =>
-    '<div class="ob-row"><span class="ob-ask">' + Math.round(a.price * 100) + '&#162;</span><span>' + Number(a.size).toFixed(1) + '</span></div>'
-  ).join('');
+  drawChart(); recalcQuote(); renderPortfolio();
 }
 
 function drawChart() {
-  const canvas = $('priceChart');
-  const m = window.APP.market;
-  const hist = m.history || [];
-  const target = m.price_to_beat || m.current_price;
+  var canvas = $('priceChart'), m = APP.market, hist = m.history || [], target = m.price_to_beat || m.current_price;
   if (!canvas || !target || hist.length < 2) return;
-
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
-  canvas.width = Math.floor(rect.width * dpr);
-  canvas.height = Math.floor(rect.height * dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.save();
-  ctx.scale(dpr, dpr);
-
-  const w = rect.width, h = rect.height;
+  canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
+  var ctx = canvas.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr);
+  var w = rect.width, h = rect.height;
   ctx.clearRect(0, 0, w, h);
-
-  const prices = hist.map(p => p.price).concat([target]);
-  let minP = Math.min.apply(null, prices);
-  let maxP = Math.max.apply(null, prices);
-  const pad = Math.max((maxP - minP) * 0.22, 8);
-  minP -= pad; maxP += pad;
-
-  const plotW = w - 58, plotH = h - 22;
-  const toY = (p) => plotH - ((p - minP) / (maxP - minP)) * (plotH - 12) - 6;
-
-  // Grid
-  ctx.strokeStyle = '#262B33';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#5E6673';
-  ctx.font = '10px sans-serif';
-  ctx.textAlign = 'right';
-  for (let i = 0; i <= 3; i++) {
-    const val = minP + ((maxP - minP) * i) / 3;
-    const y = toY(val);
+  var prices = hist.map(function(p){ return p.price; }).concat([target]);
+  var minP = Math.min.apply(null, prices), maxP = Math.max.apply(null, prices);
+  var pad = Math.max((maxP - minP) * 0.22, 8); minP -= pad; maxP += pad;
+  var plotW = w - 58, plotH = h - 22;
+  function toY(p) { return plotH - ((p - minP) / (maxP - minP)) * (plotH - 12) - 6; }
+  ctx.strokeStyle = '#262B33'; ctx.lineWidth = 1; ctx.fillStyle = '#5E6673'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+  for (var i = 0; i <= 3; i++) {
+    var val = minP + ((maxP - minP) * i) / 3; var y = toY(val);
     ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(plotW, y); ctx.stroke();
     ctx.fillText(Math.round(val).toString(), w - 6, y + 3);
   }
-
-  // Target line
-  const ty = toY(target);
-  ctx.save();
-  ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = '#5E6673';
-  ctx.beginPath(); ctx.moveTo(6, ty); ctx.lineTo(plotW, ty); ctx.stroke();
-  ctx.restore();
-
-  // Price line
-  ctx.strokeStyle = '#F7931A';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  const maxPts = Math.max(hist.length - 1, 1);
-  hist.forEach((pt, idx) => {
-    const x = 6 + (idx / maxPts) * (plotW - 14);
-    const y = toY(pt.price);
+  var ty = toY(target); ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = '#5E6673';
+  ctx.beginPath(); ctx.moveTo(6, ty); ctx.lineTo(plotW, ty); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = '#F7931A'; ctx.lineWidth = 2; ctx.beginPath();
+  var maxPts = Math.max(hist.length - 1, 1);
+  hist.forEach(function(pt, idx) {
+    var x = 6 + (idx / maxPts) * (plotW - 14); var y = toY(pt.price);
     if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
-
-  // Last dot
-  const last = hist[hist.length - 1];
+  var last = hist[hist.length - 1];
   if (last) {
-    const lx = 6 + ((hist.length - 1) / maxPts) * (plotW - 14);
-    const ly = toY(last.price);
-    ctx.fillStyle = '#F7931A';
-    ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2); ctx.fill();
+    var lx = 6 + ((hist.length - 1) / maxPts) * (plotW - 14); var ly = toY(last.price);
+    ctx.fillStyle = '#F7931A'; ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2); ctx.fill();
   }
-
   ctx.restore();
 }
 
-// Countdown local
-setInterval(() => {
-  const ts = window.APP.market.expiration_ts;
-  if (!ts) return;
-  const rem = Math.max(0, Math.floor(ts - Date.now() / 1000));
+setInterval(function() {
+  var ts = APP.market.expiration_ts; if (!ts) return;
+  var rem = Math.max(0, Math.floor(ts - Date.now() / 1000));
   $('countdown').textContent = String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
 }, 200);
 
-// ===================== ACCIONES =====================
 function setSide(side) {
-  window.APP.side = side;
+  APP.side = side;
   $('tabBuy').className = 'side-tab' + (side === 'BUY' ? ' active buy' : '');
   $('tabSell').className = 'side-tab' + (side === 'SELL' ? ' active sell' : '');
   $('submitBtn').className = 'submit-btn' + (side === 'SELL' ? ' sell-mode' : '');
   $('amountTitleLabel').textContent = side === 'BUY' ? 'USDT Amount' : 'Shares to Sell';
   $('toWinLabel').textContent = side === 'BUY' ? 'To Win' : 'Est. Receive';
-  updateSubmitLabel();
-  renderAll();
+  updateSubmitLabel(); renderAll();
 }
-
 function setOutcome(out) {
-  window.APP.outcome = out;
+  APP.outcome = out;
   $('btnUp').classList.toggle('selected', out === 'UP');
   $('btnDown').classList.toggle('selected', out === 'DOWN');
-  updateSubmitLabel();
-  renderAll();
+  updateSubmitLabel(); renderAll();
 }
-
 function updateSubmitLabel() {
-  const A = window.APP;
-  $('submitBtn').textContent = (A.side === 'BUY' ? 'Buy ' : 'Sell ') + (A.outcome === 'UP' ? 'Up' : 'Down');
+  $('submitBtn').textContent = (APP.side === 'BUY' ? 'Buy ' : 'Sell ') + (APP.outcome === 'UP' ? 'Up' : 'Down');
 }
-
-function quickAmount(v) {
-  $('amountInput').value = v;
-  recalcQuote();
-}
-
+function quickAmount(v) { $('amountInput').value = v; recalcQuote(); }
 function setMaxAmount() {
-  const A = window.APP;
-  if (A.side === 'BUY') $('amountInput').value = A.wallet.balance.toFixed(2);
+  if (APP.side === 'BUY') $('amountInput').value = APP.wallet.balance.toFixed(2);
   else {
-    const pos = (A.wallet.positions || []).find(p => p.outcome === A.outcome && p.round_id === A.market.round_id);
+    var pos = (APP.wallet.positions || []).find(function(p){ return p.outcome === APP.outcome && p.round_id === APP.market.round_id; });
     $('amountInput').value = pos ? pos.shares.toFixed(2) : '0';
   }
   recalcQuote();
 }
-
 function recalcQuote() {
-  const A = window.APP;
-  const amt = parseFloat($('amountInput').value) || 0;
-  if (amt <= 0) {
-    $('toWinValue').textContent = '--';
-    $('estSharesText').textContent = '- Shares';
-    $('estMultText').textContent = '-x';
-    return;
-  }
-  const price = A.outcome === 'UP' ? A.market.up_ask : A.market.down_ask;
-  if (A.side === 'BUY') {
-    const shares = (amt * 0.998) / (price || 0.5);
+  var amt = parseFloat($('amountInput').value) || 0;
+  if (amt <= 0) { $('toWinValue').textContent = '--'; return; }
+  var price = APP.outcome === 'UP' ? APP.market.up_ask : APP.market.down_ask;
+  if (APP.side === 'BUY') {
+    var shares = (amt * 0.998) / (price || 0.5);
     $('toWinValue').textContent = '$' + fmt(shares);
-    $('estSharesText').textContent = shares.toFixed(2) + ' Shares';
-    $('estMultText').textContent = (shares / amt).toFixed(2) + 'x';
   } else {
-    const usdt = amt * price * 0.998;
-    $('toWinValue').textContent = '$' + fmt(usdt);
-    $('estSharesText').textContent = amt.toFixed(2) + ' Shares';
-    $('estMultText').textContent = '-';
+    $('toWinValue').textContent = '$' + fmt(amt * price * 0.998);
   }
 }
-
 function submitOrder() {
-  const A = window.APP;
-  const amt = parseFloat($('amountInput').value) || 0;
+  var amt = parseFloat($('amountInput').value) || 0;
   if (amt <= 0) { toast('Ingresa un monto válido'); return; }
-  if (!A.ws || A.ws.readyState !== WebSocket.OPEN) { toast('Sin conexión al bot'); return; }
-
-  A.ws.send(JSON.stringify({
-    action: 'PLACE_ORDER',
-    side: A.side,
-    order_type: 'MARKET',
-    outcome: A.outcome,
-    amount: amt,
-    limit_price: 0,
-    slippage_pct: 10
-  }));
-  $('amountInput').value = '';
-  recalcQuote();
+  if (!APP.ws || APP.ws.readyState !== 1) { toast('Sin conexión al servidor'); return; }
+  APP.ws.send(JSON.stringify({ action: 'PLACE_ORDER', side: APP.side, order_type: 'MARKET', outcome: APP.outcome, amount: amt, limit_price: 0, slippage_pct: 10 }));
+  $('amountInput').value = ''; recalcQuote();
 }
-
 function switchTab(tab) {
-  window.APP.activeTab = tab;
-  ['positions', 'closed', 'balance'].forEach(t => {
-    $('ptab-' + t).classList.toggle('active', t === tab);
-  });
+  APP.activeTab = tab;
+  ['positions','closed','balance'].forEach(function(t) { $('ptab-' + t).classList.toggle('active', t === tab); });
   renderPortfolio();
 }
-
 function renderPortfolio() {
-  const A = window.APP;
-  const box = $('portfolioBody');
-  $('posCount').textContent = (A.wallet.positions || []).length;
-
-  if (A.activeTab === 'positions') {
-    const list = A.wallet.positions || [];
-    if (!list.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay posiciones activas</div>'; return; }
-    box.innerHTML = list.map(p => {
-      const mark = p.outcome === 'UP' ? A.market.up_bid : A.market.down_bid;
-      const val = p.shares * mark;
-      const pnl = val - p.cost;
-      const color = pnl >= 0 ? 'var(--green)' : 'var(--red)';
-      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (p.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + p.outcome + '</span> <strong style="margin-left:6px;font-size:13px">' + (p.round_label || 'Live') + '</strong></div><span style="color:' + color + ';font-weight:700;font-size:12px">' + (pnl >= 0 ? '+' : '') + '$' + fmt(pnl) + '</span></div><div class="pos-grid"><div><div style="color:var(--text-secondary);font-size:11px">Shares</div><strong>' + p.shares.toFixed(2) + '</strong></div><div><div style="color:var(--text-secondary);font-size:11px">Avg</div><strong>' + Math.round(p.avg_price * 100) + '&#162;</strong></div><div><div style="color:var(--text-secondary);font-size:11px">Value</div><strong>$' + fmt(val) + '</strong></div></div></div>';
+  var box = $('portfolioBody');
+  $('posCount').textContent = (APP.wallet.positions || []).length;
+  if (APP.activeTab === 'positions') {
+    var list = APP.wallet.positions || [];
+    if (!list.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay posiciones</div>'; return; }
+    box.innerHTML = list.map(function(p) {
+      var mark = p.outcome === 'UP' ? APP.market.up_bid : APP.market.down_bid;
+      var val = p.shares * mark, pnl = val - p.cost;
+      var color = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (p.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + p.outcome + '</span> <strong style="margin-left:6px">' + (p.round_label || 'Live') + '</strong></div><span style="color:' + color + ';font-weight:700;font-size:12px">' + (pnl >= 0 ? '+' : '') + '$' + fmt(pnl) + '</span></div><div class="pos-grid"><div><div style="font-size:11px;color:var(--text-secondary)">Shares</div><strong>' + p.shares.toFixed(2) + '</strong></div><div><div style="font-size:11px;color:var(--text-secondary)">Avg</div><strong>' + Math.round(p.avg_price * 100) + '&#162;</strong></div><div><div style="font-size:11px;color:var(--text-secondary)">Value</div><strong>$' + fmt(val) + '</strong></div></div></div>';
     }).join('');
-  } else if (A.activeTab === 'closed') {
-    const list = (A.wallet.closed || []).slice().reverse();
-    if (!list.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay rondas cerradas</div>'; return; }
-    box.innerHTML = list.map(c => {
-      const color = c.pnl >= 0 ? 'var(--green)' : 'var(--red)';
+  } else if (APP.activeTab === 'closed') {
+    var list2 = (APP.wallet.closed || []).slice().reverse();
+    if (!list2.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay rondas cerradas</div>'; return; }
+    box.innerHTML = list2.map(function(c) {
+      var color = c.pnl >= 0 ? 'var(--green)' : 'var(--red)';
       return '<div class="pos-card"><div class="pos-top"><div><span class="' + (c.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + c.outcome + '</span> <strong style="margin-left:6px;font-size:12px">' + c.round_label + '</strong></div><span style="color:' + color + ';font-weight:700;font-size:12px">' + (c.pnl >= 0 ? '+' : '') + '$' + fmt(c.pnl) + '</span></div><div style="font-size:11px;color:var(--text-secondary)">' + c.detail + '</div></div>';
     }).join('');
   } else {
-    box.innerHTML = '<div class="pos-card"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--text-secondary)">Balance</span><strong>' + fmt(A.wallet.balance) + ' USDT</strong></div><button class="pos-action-btn" onclick="resetBalance()">Reset a 137.46 USDT</button></div>';
+    box.innerHTML = '<div class="pos-card"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--text-secondary)">Balance</span><strong>' + fmt(APP.wallet.balance) + ' USDT</strong></div><button class="q-btn" style="width:100%" onclick="resetBalance()">Reset a 137.46 USDT</button></div>';
   }
 }
-
 function resetBalance() {
-  const A = window.APP;
-  if (!A.ws) return;
-  A.ws.send(JSON.stringify({ action: 'RESET_WALLET' }));
+  if (!APP.ws) return;
+  APP.ws.send(JSON.stringify({ action: 'RESET_WALLET' }));
 }
 
-// ===================== ARRANQUE =====================
-window.addEventListener('DOMContentLoaded', () => {
-  diag('Iniciando', 'conectando WS...');
+window.addEventListener('DOMContentLoaded', function() {
+  diag('Iniciando', 'conectando...');
   connectWS();
 });
 </script>
