@@ -3,59 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BTC Up or Down 5m - Sim</title>
+<title>BTC Up or Down 5m - Binance Prediction</title>
 <style>
-:root{--bg-main:#181A20;--bg-card:#1E2329;--bg-input:#2B3139;--border-color:#2B3139;--text-primary:#EAECEF;--text-secondary:#848E9C;--green:#0ECB81;--green-bg:rgba(14,203,129,0.12);--red:#F6465D;--red-bg:rgba(246,70,93,0.12);--yellow:#F0B90B;--orange-line:#F7931A}
+:root{--bg-main:#181A20;--bg-card:#1E2329;--bg-input:#2B3139;--bg-hover:#363C45;--border-color:#2B3139;--text-primary:#EAECEF;--text-secondary:#848E9C;--text-muted:#5E6673;--green:#0ECB81;--green-bg:rgba(14,203,129,0.12);--red:#F6465D;--red-bg:rgba(246,70,93,0.12);--yellow:#F0B90B;--orange-line:#F7931A}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{background:var(--bg-main);color:var(--text-primary);font-size:14px;line-height:1.4;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px;overflow-x:hidden}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;background:var(--bg-main);z-index:50}
+body{background-color:var(--bg-main);color:var(--text-primary);font-size:14px;line-height:1.4;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px;overflow-x:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg-main);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.back-btn{font-size:20px;color:var(--text-primary);cursor:pointer;background:none;border:none}
 .market-badge{position:relative;width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#F7931A,#D97706);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px}
 .market-badge span{position:absolute;bottom:-3px;background:#F0B90B;color:#181A20;font-size:8px;font-weight:800;padding:0 3px;border-radius:2px}
-.market-title{font-size:16px;font-weight:700}
+.market-title{font-size:16px;font-weight:700;color:var(--text-primary)}
+.topbar-right{display:flex;align-items:center;gap:14px;color:var(--text-secondary)}
 .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
 .conn-dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
 .exp-row{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px;font-size:12px;color:var(--text-secondary)}
 .exp-row strong{color:var(--text-primary);font-weight:500}
+.rules-btn{background:var(--bg-input);color:var(--text-primary);border:none;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
 .metrics-grid{display:grid;grid-template-columns:1.1fr 1.2fr 0.8fr;padding:0 16px 10px;align-items:end}
 .metric-label{font-size:11px;color:var(--text-secondary);margin-bottom:3px}
-.metric-val{font-size:17px;font-weight:700}
+.metric-val{font-size:17px;font-weight:700;letter-spacing:-0.3px}
 .metric-val.orange{color:var(--orange-line)}
+.metric-val.green{color:var(--green)}
 .metric-val.red{color:var(--red)}
 .diff-tag{font-size:11px;font-weight:600;margin-left:3px}
 .countdown-box{text-align:right}
 .countdown-val{font-size:18px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
 .chart-wrap{position:relative;width:100%;height:165px;padding:0 8px;margin-bottom:8px}
 canvas#priceChart{width:100%;height:100%;display:block}
+.rounds-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 14px;gap:6px;overflow-x:auto}
+.round-pill{background:transparent;border:1px solid transparent;color:var(--text-secondary);padding:5px 10px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.round-pill.active{background:var(--bg-input);color:var(--text-primary);border-color:#3E4551}
+.round-pill .live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:4px;vertical-align:middle}
 .trade-card{background:var(--bg-card);margin:0 12px;border-radius:16px;padding:16px;border:1px solid #262B33}
 .trade-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .side-tabs{display:flex;background:var(--bg-main);border-radius:8px;padding:2px}
-.side-tab{padding:6px 18px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:13px;border-radius:6px}
+.side-tab{padding:6px 18px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:13px;border-radius:6px;cursor:pointer}
 .side-tab.active.buy{background:var(--bg-input);color:var(--green)}
 .side-tab.active.sell{background:var(--bg-input);color:var(--red)}
+.order-type-wrap{position:relative}
+.order-type-btn{background:transparent;border:none;color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;padding:4px 8px}
+.type-dropdown{display:none;position:absolute;right:0;top:30px;background:var(--bg-input);border:1px solid #3E4551;border-radius:8px;min-width:110px;z-index:30;overflow:hidden}
+.type-dropdown.show{display:block}
+.type-option{padding:10px 14px;font-size:13px;color:var(--text-primary);cursor:pointer}
+.type-option:hover,.type-option.selected{background:var(--bg-hover);color:var(--yellow)}
 .outcome-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.outcome-btn{background:var(--bg-main);border:1.5px solid var(--border-color);border-radius:10px;padding:14px 10px;text-align:center}
+.outcome-btn{background:var(--bg-main);border:1.5px solid var(--border-color);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all 0.15s ease}
 .outcome-btn.up.selected{border-color:var(--green);background:rgba(14,203,129,0.08)}
 .outcome-btn.down.selected{border-color:var(--red);background:rgba(246,70,93,0.08)}
 .outcome-icon{font-size:16px;font-weight:800;margin-bottom:2px}
 .outcome-btn.up .outcome-icon{color:var(--green)}
 .outcome-btn.down .outcome-icon{color:var(--red)}
-.outcome-name{font-size:15px;font-weight:700}
+.outcome-name{font-size:15px;font-weight:700;color:var(--text-primary)}
 .outcome-prob{font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
+.ob-box{background:var(--bg-main);border-radius:8px;margin-bottom:12px;border:1px solid var(--border-color);overflow:hidden}
+.ob-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.ob-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.pp-tag{background:rgba(139,92,246,0.2);color:#A78BFA;border:1px solid rgba(139,92,246,0.4);font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px}
+.ob-content{display:none;padding:8px 12px 12px;border-top:1px solid var(--border-color);font-size:11px}
+.ob-content.open{display:block}
+.ob-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-row{display:flex;justify-content:space-between;padding:3px 4px;border-radius:3px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ob-row:hover{background:var(--bg-input)}
+.ob-bid{color:var(--green)}
+.ob-ask{color:var(--red)}
 .input-panel{background:var(--bg-main);border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid var(--border-color)}
+.limit-row{display:none;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border-color)}
+.limit-row.show{display:flex}
+.limit-input-box{display:flex;align-items:center;background:var(--bg-input);border-radius:6px;padding:4px 8px;gap:6px}
+.limit-input-box input{width:55px;background:transparent;border:none;color:var(--text-primary);font-size:15px;font-weight:700;text-align:right;outline:none}
 .amount-top{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
 .amount-mid{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .amount-input{width:55%;background:transparent;border:none;color:var(--text-primary);font-size:22px;font-weight:700;outline:none}
 .towin-val{font-size:18px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
 .quick-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.q-btn{background:var(--bg-input);border:none;color:var(--text-primary);padding:7px 0;border-radius:6px;font-size:13px;font-weight:600}
+.q-btn{background:var(--bg-input);border:none;color:var(--text-primary);padding:7px 0;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.q-btn:active{background:var(--bg-hover)}
 .avbl-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-secondary);margin:10px 2px 12px}
 .avbl-right{display:flex;align-items:center;gap:6px;color:var(--text-primary);font-weight:600}
-.max-btn{background:transparent;border:none;color:var(--yellow);font-weight:700;font-size:12px}
-.submit-btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:700;background:var(--green);color:#181A20}
+.max-btn{background:transparent;border:none;color:var(--yellow);font-weight:700;font-size:12px;cursor:pointer}
+.submit-btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:#181A20;transition:opacity 0.15s}
 .submit-btn.sell-mode{background:var(--red);color:#fff}
+.submit-btn:active{opacity:0.85}
+.summary-strip{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-color);font-size:11px;color:var(--text-secondary);cursor:pointer}
 .portfolio-section{margin-top:16px;padding:0 16px}
 .port-tabs{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--border-color);padding-bottom:8px;margin-bottom:12px}
-.port-tab{background:none;border:none;color:var(--text-secondary);font-size:13px;font-weight:600;position:relative;padding-bottom:6px}
+.port-tab{background:none;border:none;color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer;position:relative;padding-bottom:6px}
 .port-tab.active{color:var(--text-primary)}
 .port-tab.active::after{content:"";position:absolute;bottom:-9px;left:0;right:0;height:2.5px;background:var(--yellow);border-radius:2px}
 .pos-card{background:var(--bg-card);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border-color)}
@@ -63,6 +96,10 @@ canvas#priceChart{width:100%;height:100%;display:block}
 .badge-up{background:var(--green-bg);color:var(--green);padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
 .badge-down{background:var(--red-bg);color:var(--red);padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
 .pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;margin-top:8px}
+.pos-action-btn{margin-top:10px;width:100%;padding:7px;background:var(--bg-input);border:1px solid #3E4551;color:var(--text-primary);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:100;align-items:flex-end;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal-sheet{background:var(--bg-card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 16px 28px;border-top:1px solid #363C45}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#2B3139;color:var(--text-primary);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid #474D57;z-index:200;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.5);max-width:90%}
 #diagBar{position:fixed;bottom:0;left:0;right:0;background:#2B3139;color:#EAECEF;font-size:10px;padding:4px 8px;z-index:150;border-top:1px solid #474D57;display:flex;justify-content:space-between;font-family:monospace}
 #diagBar.err{background:#5a1a22;color:#fff}
@@ -72,16 +109,21 @@ canvas#priceChart{width:100%;height:100%;display:block}
 <div id="toast" class="toast"></div>
 
 <div class="topbar">
-  <div style="display:flex;align-items:center;gap:10px">
+  <div class="topbar-left">
+    <button class="back-btn" onclick="showToast('Binance Prediction Live Sim')">&#8592;</button>
     <div class="market-badge">B<span>5min</span></div>
     <div class="market-title">BTC Up or Down 5m</div>
   </div>
-  <span id="connDot" class="conn-dot"></span>
+  <div class="topbar-right">
+    <span id="connDot" class="conn-dot" title="Estado del bot Python"></span>
+    <span style="font-size:16px;cursor:pointer" onclick="openModal('rulesModal')">&#9432;</span>
+    <span style="font-size:17px;cursor:pointer" onclick="toggleFav(this)">&#9734;</span>
+  </div>
 </div>
 
 <div class="exp-row">
-  <div>Expiration: <strong id="expDate">--:--:--</strong></div>
-  <span style="font-size:11px">Round: <strong id="roundId">--</strong></span>
+  <div>Expiration Date: <strong id="expDate">--:--:--</strong></div>
+  <button class="rules-btn" onclick="openModal('rulesModal')">Rules &gt;</button>
 </div>
 
 <div class="metrics-grid">
@@ -90,7 +132,7 @@ canvas#priceChart{width:100%;height:100%;display:block}
     <div class="metric-val" id="priceToBeat">$--,--.--</div>
   </div>
   <div>
-    <div class="metric-label">Current Price <span id="priceDiff" class="diff-tag"></span></div>
+    <div class="metric-label">Current Price <span id="priceDiff" class="diff-tag">+$0.00</span></div>
     <div class="metric-val orange" id="currentPrice">$--,--.--</div>
   </div>
   <div class="countdown-box">
@@ -99,7 +141,17 @@ canvas#priceChart{width:100%;height:100%;display:block}
   </div>
 </div>
 
-<div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+<div class="chart-wrap">
+  <canvas id="priceChart"></canvas>
+</div>
+
+<div class="rounds-bar" id="roundsBar">
+  <button class="round-pill" onclick="switchTab('closed')">Past &#9662;</button>
+  <button class="round-pill active" id="pillCurrent"><span class="live-dot"></span><span id="pillCurrentTime">--:--</span></button>
+  <button class="round-pill" id="pillNext1" onclick="selectFutureRound(1)">--:--</button>
+  <button class="round-pill" id="pillNext2" onclick="selectFutureRound(2)">--:--</button>
+  <button class="round-pill" onclick="showToast('Bloques de 5m sincronizados con Binance')">More &#9662;</button>
+</div>
 
 <div class="trade-card">
   <div class="trade-header">
@@ -107,29 +159,75 @@ canvas#priceChart{width:100%;height:100%;display:block}
       <button id="tabBuy" class="side-tab active buy" onclick="setSide('BUY')">Buy</button>
       <button id="tabSell" class="side-tab" onclick="setSide('SELL')">Sell</button>
     </div>
-    <span style="font-size:12px;color:var(--text-secondary)">Market</span>
+    <div class="order-type-wrap">
+      <button class="order-type-btn" onclick="toggleTypeMenu()">
+        <span id="orderTypeLabel">Market</span> &#9662;
+      </button>
+      <div id="typeDropdown" class="type-dropdown">
+        <div class="type-option selected" id="optMarket" onclick="setOrderType('MARKET')">Market</div>
+        <div class="type-option" id="optLimit" onclick="setOrderType('LIMIT')">Limit</div>
+      </div>
+    </div>
   </div>
 
   <div class="outcome-grid">
     <div id="btnUp" class="outcome-btn up selected" onclick="setOutcome('UP')">
       <div class="outcome-icon">&#8599;</div>
       <div class="outcome-name">Up</div>
-      <div class="outcome-prob" id="probUp">--%</div>
+      <div class="outcome-prob" id="probUp">50%</div>
     </div>
     <div id="btnDown" class="outcome-btn down" onclick="setOutcome('DOWN')">
       <div class="outcome-icon">&#8600;</div>
       <div class="outcome-name">Down</div>
-      <div class="outcome-prob" id="probDown">--%</div>
+      <div class="outcome-prob" id="probDown">50%</div>
+    </div>
+  </div>
+
+  <div class="ob-box">
+    <div class="ob-header" onclick="toggleOrderBook()">
+      <span>Order Book</span>
+      <div class="ob-badge">
+        <span class="pp-tag">PP</span>
+        <span id="obSpreadInfo">Spread 1%</span>
+        <span>&#8693;</span>
+      </div>
+    </div>
+    <div id="obContent" class="ob-content">
+      <div class="ob-cols">
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:4px;display:flex;justify-content:space-between">
+            <span>Bid (Sell)</span><span>Shares</span>
+          </div>
+          <div id="obBidsList"></div>
+        </div>
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:4px;display:flex;justify-content:space-between">
+            <span>Ask (Buy)</span><span>Shares</span>
+          </div>
+          <div id="obAsksList"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="input-panel">
-    <div class="amount-top"><span id="amountTitleLabel">USDT Amount</span><span id="toWinLabel">To Win</span></div>
+    <div id="limitRow" class="limit-row">
+      <span style="font-size:12px;color:var(--text-secondary)">Limit Price (1&#162; - 99&#162;)</span>
+      <div class="limit-input-box">
+        <input type="number" id="limitPriceInput" min="1" max="99" value="50" oninput="recalcQuote()">
+        <span style="color:var(--text-secondary);font-weight:700">%</span>
+      </div>
+    </div>
+
+    <div class="amount-top">
+      <span id="amountTitleLabel">USDT Amount</span>
+      <span id="toWinLabel">To Win</span>
+    </div>
     <div class="amount-mid">
-      <input type="number" id="amountInput" class="amount-input" placeholder="0" step="0.01" oninput="recalcQuote()">
+      <input type="number" id="amountInput" class="amount-input" placeholder="0" step="0.01" min="0" oninput="recalcQuote()">
       <div class="towin-val" id="toWinValue">--</div>
     </div>
-    <div class="quick-btns">
+    <div class="quick-btns" id="quickBtnsRow">
       <button class="q-btn" onclick="quickAmount(1)">$1</button>
       <button class="q-btn" onclick="quickAmount(5)">$5</button>
       <button class="q-btn" onclick="quickAmount(10)">$10</button>
@@ -138,20 +236,64 @@ canvas#priceChart{width:100%;height:100%;display:block}
   </div>
 
   <div class="avbl-row">
-    <span id="avblLabel">Avbl</span>
-    <div class="avbl-right"><span id="avblBalance">-- USDT</span><button class="max-btn" onclick="setMaxAmount()">MAX</button></div>
+    <span id="avblLabel">Avbl &#9662;</span>
+    <div class="avbl-right">
+      <span id="avblBalance">137.46 USDT</span>
+      <button class="max-btn" onclick="setMaxAmount()">MAX</button>
+    </div>
   </div>
 
   <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Buy Up</button>
+
+  <div class="summary-strip" onclick="openModal('slippageModal')">
+    <span>&#8644; <strong id="slippageLabel" style="color:var(--text-primary)">Auto | 10%</strong></span>
+    <span>&#9416; <span id="estCostText">- USDT</span></span>
+    <span>&#9737; <span id="estSharesText">- Shares</span></span>
+    <span>&#9881; <span id="estMultText">-x</span> &gt;</span>
+  </div>
 </div>
 
 <div class="portfolio-section">
   <div class="port-tabs">
     <button class="port-tab active" id="ptab-positions" onclick="switchTab('positions')">Positions (<span id="posCount">0</span>)</button>
+    <button class="port-tab" id="ptab-orders" onclick="switchTab('orders')">Open Orders (<span id="ordCount">0</span>)</button>
     <button class="port-tab" id="ptab-closed" onclick="switchTab('closed')">Closed</button>
     <button class="port-tab" id="ptab-balance" onclick="switchTab('balance')">Balance</button>
   </div>
   <div id="portfolioBody"></div>
+</div>
+
+<div id="slippageModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'slippageModal')">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <strong style="font-size:16px">Slippage Tolerance</strong>
+      <span style="cursor:pointer;font-size:18px" onclick="closeModal('slippageModal')">&#10005;</span>
+    </div>
+    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">
+      Si el precio real en el Order Book se mueve más de este porcentaje durante la ejecución Market, la orden se cancelará automáticamente.
+    </p>
+    <div class="quick-btns" style="margin-bottom:14px">
+      <button class="q-btn" onclick="setSlippage(10, true)">Auto (10%)</button>
+      <button class="q-btn" onclick="setSlippage(2, false)">2%</button>
+      <button class="q-btn" onclick="setSlippage(5, false)">5%</button>
+      <button class="q-btn" onclick="setSlippage(15, false)">15%</button>
+    </div>
+  </div>
+</div>
+
+<div id="rulesModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'rulesModal')">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong style="font-size:16px">Reglas del Contrato (BTC Up or Down 5m)</strong>
+      <span style="cursor:pointer;font-size:18px" onclick="closeModal('rulesModal')">&#10005;</span>
+    </div>
+    <ul style="font-size:12px;color:var(--text-secondary);padding-left:16px;display:flex;flex-direction:column;gap:8px">
+      <li>Cada ronda dura exactamente <strong>5 minutos</strong> sincronizados con el reloj UTC/Local de Binance.</li>
+      <li>Si al llegar el Countdown a <strong>00:00</strong> el precio final de BTCUSDT es <strong>mayor o igual</strong> al <em>Price to Beat</em>, gana <strong>Up</strong> ($1.00 por Share).</li>
+      <li>Si el precio final es <strong>menor</strong> al <em>Price to Beat</em>, gana <strong>Down</strong> ($1.00 por Share).</li>
+      <li>Puedes vender tus <em>Shares</em> antes del cierre en la pestaña <strong>Sell</strong> contra el libro de órdenes real.</li>
+    </ul>
+  </div>
 </div>
 
 <div id="diagBar">
@@ -163,228 +305,584 @@ canvas#priceChart{width:100%;height:100%;display:block}
 // ===== CONFIGURACIÓN: cambia esta URL si tu servidor está en otro sitio =====
 var SERVER_WS = "wss://binance-sim.onrender.com/ws";
 
-var APP = {
-  ws: null, connected: false, lastTick: 0, reconnectTimer: null,
-  side: 'BUY', outcome: 'UP', activeTab: 'positions',
-  market: { current_price: 0, price_to_beat: 0, expiration_str: '--:--:--', expiration_ts: 0, round_id: '', history: [], up_ask: 0.5, up_bid: 0.49, down_ask: 0.5, down_bid: 0.49 },
+var ws = null;
+var reconnectTimer = null;
+var lastTickTs = 0;
+var watchdogTimer = null;
+var WATCHDOG_MS = 3500;
+
+var state = {
+  connected: false,
+  side: 'BUY',
+  orderType: 'MARKET',
+  outcome: 'UP',
+  activeTab: 'positions',
+  slippagePct: 10,
+  slippageAuto: true,
+  selectedRoundOffset: 0,
+  market: {
+    price_to_beat: 0, current_price: 0, expiration_str: '--:--:--',
+    expiration_ts: 0, round_id: '', history: [],
+    up_ask: 0.50, up_bid: 0.49, down_ask: 0.50, down_bid: 0.49,
+    fee_rate: 0.002,
+    orderbook: { UP: { bids: [], asks: [] }, DOWN: { bids: [], asks: [] } }
+  },
   wallet: { balance: 137.46, positions: [], open_orders: [], closed: [] }
 };
 
 function $(id) { return document.getElementById(id); }
-function fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtMoney(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function diag(s, i, err) {
   $('diagStatus').textContent = s;
   $('diagInfo').textContent = i || '--';
   $('diagBar').className = err ? 'err' : '';
 }
-function toast(msg) {
-  var t = $('toast');
-  t.textContent = msg; t.style.display = 'block';
-  setTimeout(function() { t.style.display = 'none'; }, 2800);
+
+function setConnDot(online) {
+  var dot = $('connDot');
+  if (!dot) return;
+  dot.classList.toggle('online', !!online);
 }
 
 function connectWS() {
-  if (APP.ws && (APP.ws.readyState === 0 || APP.ws.readyState === 1)) return;
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
   diag('Conectando...', SERVER_WS);
-  try { APP.ws = new WebSocket(SERVER_WS); }
-  catch(e) { diag('Error WS', e.message, true); scheduleReconnect(); return; }
+  try { ws = new WebSocket(SERVER_WS); } catch (e) { diag('Error WS', e.message, true); scheduleReconnect(); return; }
 
-  APP.ws.onopen = function() {
-    APP.connected = true; APP.lastTick = Date.now();
-    $('connDot').classList.add('online');
+  ws.onopen = function() {
+    state.connected = true;
+    lastTickTs = Date.now();
+    setConnDot(true);
     diag('WS abierto', 'esperando TICKs...');
   };
-  APP.ws.onmessage = function(ev) {
-    APP.lastTick = Date.now();
-    if (!APP.connected) { APP.connected = true; $('connDot').classList.add('online'); }
+
+  ws.onmessage = function(ev) {
+    lastTickTs = Date.now();
+    if (!state.connected) { state.connected = true; setConnDot(true); }
     var msg;
-    try { msg = JSON.parse(ev.data); } catch(e) { return; }
-    if (msg.type === 'TICK') {
-      if (msg.market) APP.market = msg.market;
-      if (msg.wallet) APP.wallet = msg.wallet;
-      renderAll();
-    } else if (msg.type === 'ORDER_RESULT' || msg.type === 'SETTLED') {
-      if (msg.wallet) APP.wallet = msg.wallet;
-      toast(msg.message);
-      renderAll();
-    }
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    try {
+      if (msg.type === 'TICK') {
+        if (msg.market) state.market = msg.market;
+        if (msg.wallet) state.wallet = msg.wallet;
+        updateLiveUI();
+      } else if (msg.type === 'ORDER_RESULT') {
+        if (msg.wallet) state.wallet = msg.wallet;
+        showToast(msg.message);
+        updateLiveUI();
+      } else if (msg.type === 'SETTLED') {
+        if (msg.wallet) state.wallet = msg.wallet;
+        showToast(msg.message);
+        updateLiveUI();
+      }
+    } catch (e) { console.warn('Error procesando mensaje:', e); }
   };
-  APP.ws.onclose = function(e) {
-    APP.connected = false;
-    $('connDot').classList.remove('online');
+
+  ws.onclose = function(e) {
+    state.connected = false;
+    setConnDot(false);
     diag('WS cerrado', 'code=' + e.code + ' reconectando...', true);
     scheduleReconnect();
   };
-  APP.ws.onerror = function() { diag('WS error', 'reintentando...', true); };
+
+  ws.onerror = function() { setConnDot(false); };
 }
 
 function scheduleReconnect() {
-  if (APP.reconnectTimer) return;
-  APP.reconnectTimer = setTimeout(function() {
-    APP.reconnectTimer = null; connectWS();
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(function() {
+    reconnectTimer = null;
+    connectWS();
   }, 1500);
 }
 
-setInterval(function() {
-  var closed = !APP.ws || APP.ws.readyState === 2 || APP.ws.readyState === 3;
-  var stale = APP.lastTick && (Date.now() - APP.lastTick) > 5000;
-  if (closed || stale) {
-    try { APP.ws && APP.ws.close(); } catch(e) {}
-    APP.connected = false;
-    $('connDot').classList.remove('online');
-    diag('Watchdog', 'reconectando...', true);
-    scheduleReconnect();
-  }
-}, 1000);
+function startWatchdog() {
+  if (watchdogTimer) clearInterval(watchdogTimer);
+  watchdogTimer = setInterval(function() {
+    var closed = !ws || ws.readyState === 2 || ws.readyState === 3;
+    var stale = lastTickTs && (Date.now() - lastTickTs) > WATCHDOG_MS;
+    if (closed || stale) {
+      try { ws && ws.close(); } catch (e) {}
+      state.connected = false;
+      setConnDot(false);
+      diag('Watchdog', 'reconectando...', true);
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      connectWS();
+    }
+  }, 1000);
+}
 
-function renderAll() {
-  var m = APP.market, w = APP.wallet;
+function updateLiveUI() {
+  var m = state.market;
+  if (!m) return;
   if (!m.current_price || m.current_price <= 0) {
-    diag('Esperando precio', 'el bot no recibe trades de Binance');
+    diag('Esperando precio', 'el bot no recibe trades de Binance aún');
     return;
   }
-  diag('OK', 'price=' + fmt(m.current_price) + ' | round=' + (m.round_id || '--'));
-  $('currentPrice').textContent = '$' + fmt(m.current_price);
-  $('currentPrice').className = 'metric-val ' + (m.price_to_beat && m.current_price < m.price_to_beat ? 'red' : 'orange');
-  if (m.price_to_beat > 0) {
-    $('priceToBeat').textContent = '$' + fmt(m.price_to_beat);
-    var diff = m.current_price - m.price_to_beat;
-    $('priceDiff').textContent = (diff >= 0 ? '+$' : '-$') + fmt(Math.abs(diff));
-    $('priceDiff').style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+  diag('OK', 'price=' + fmtMoney(m.current_price) + ' | round=' + (m.round_id || '--'));
+
+  $('expDate').textContent = m.expiration_str;
+  $('priceToBeat').textContent = '$' + fmtMoney(m.price_to_beat);
+
+  var curEl = $('currentPrice');
+  var diffEl = $('priceDiff');
+  var diff = m.current_price - m.price_to_beat;
+
+  curEl.textContent = '$' + fmtMoney(m.current_price);
+  if (diff >= 0) {
+    curEl.className = 'metric-val orange';
+    diffEl.style.color = 'var(--green)';
+    diffEl.textContent = '+$' + fmtMoney(diff);
+  } else {
+    curEl.className = 'metric-val red';
+    diffEl.style.color = 'var(--red)';
+    diffEl.textContent = '-$' + fmtMoney(Math.abs(diff));
   }
-  if (m.expiration_str) $('expDate').textContent = m.expiration_str;
-  if (m.round_id) $('roundId').textContent = m.round_id.replace('btc-5m-', '');
-  var isBuy = APP.side === 'BUY';
-  $('probUp').textContent = Math.round((isBuy ? m.up_ask : m.up_bid) * 100) + '%';
-  $('probDown').textContent = Math.round((isBuy ? m.down_ask : m.down_bid) * 100) + '%';
-  $('avblBalance').textContent = fmt(w.balance) + ' USDT';
-  drawChart(); recalcQuote(); renderPortfolio();
+
+  if (m.expiration_ts) {
+    var base = new Date(m.expiration_ts * 1000);
+    var fmtHM = function(d) { return d.toTimeString().slice(0, 5); };
+    $('pillCurrentTime').textContent = fmtHM(base);
+    $('pillNext1').textContent = fmtHM(new Date(base.getTime() + 300000));
+    $('pillNext2').textContent = fmtHM(new Date(base.getTime() + 600000));
+  }
+
+  var isBuy = state.side === 'BUY';
+  var upPct = Math.round((isBuy ? m.up_ask : m.up_bid) * 100);
+  var dnPct = Math.round((isBuy ? m.down_ask : m.down_bid) * 100);
+  $('probUp').textContent = upPct + '%';
+  $('probDown').textContent = dnPct + '%';
+
+  updateAvailableDisplay();
+  renderOrderBook();
+  recalcQuote();
+  renderPortfolio();
+  drawChart();
+}
+
+function updateAvailableDisplay() {
+  var lbl = $('avblLabel');
+  var val = $('avblBalance');
+  if (state.side === 'BUY') {
+    lbl.innerHTML = 'Avbl &#9662;';
+    val.textContent = fmtMoney(state.wallet.balance) + ' USDT';
+  } else {
+    lbl.innerHTML = 'Position &#9662;';
+    var pos = getActivePosition(state.outcome);
+    var shares = pos ? pos.shares : 0;
+    val.textContent = shares.toFixed(2) + ' Shares';
+  }
+}
+
+function renderOrderBook() {
+  var ob = state.market.orderbook && state.market.orderbook[state.outcome];
+  if (!ob) return;
+  var bidsEl = $('obBidsList');
+  var asksEl = $('obAsksList');
+  var bestBid = ob.bids[0] ? ob.bids[0].price : 0;
+  var bestAsk = ob.asks[0] ? ob.asks[0].price : 0;
+  var spread = Math.max(1, Math.round((bestAsk - bestBid) * 100));
+  $('obSpreadInfo').textContent = 'Spread ' + spread + '%';
+
+  bidsEl.innerHTML = ob.bids.slice(0, 5).map(function(b) {
+    return '<div class="ob-row" onclick="pickObPrice(' + Math.round(b.price * 100) + ')"><span class="ob-bid">' + Math.round(b.price * 100) + '&#162;</span><span>' + Number(b.size).toFixed(1) + '</span></div>';
+  }).join('');
+
+  asksEl.innerHTML = ob.asks.slice(0, 5).map(function(a) {
+    return '<div class="ob-row" onclick="pickObPrice(' + Math.round(a.price * 100) + ')"><span class="ob-ask">' + Math.round(a.price * 100) + '&#162;</span><span>' + Number(a.size).toFixed(1) + '</span></div>';
+  }).join('');
 }
 
 function drawChart() {
-  var canvas = $('priceChart'), m = APP.market, hist = m.history || [], target = m.price_to_beat || m.current_price;
-  if (!canvas || !target || hist.length < 2) return;
-  var dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
-  if (!rect.width) return;
-  canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
-  var ctx = canvas.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr);
+  var canvas = $('priceChart');
+  if (!canvas) return;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.floor(rect.width * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  var ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
   var w = rect.width, h = rect.height;
   ctx.clearRect(0, 0, w, h);
-  var prices = hist.map(function(p){ return p.price; }).concat([target]);
-  var minP = Math.min.apply(null, prices), maxP = Math.max.apply(null, prices);
-  var pad = Math.max((maxP - minP) * 0.22, 8); minP -= pad; maxP += pad;
+
+  var hist = state.market.history || [];
+  var target = state.market.price_to_beat || state.market.current_price;
+  if (!target || hist.length === 0) { ctx.restore(); return; }
+
+  var prices = hist.map(function(p) { return p.price; }).concat([target]);
+  var minP = Math.min.apply(null, prices);
+  var maxP = Math.max.apply(null, prices);
+  var pad = Math.max((maxP - minP) * 0.22, 8);
+  minP -= pad; maxP += pad;
+
   var plotW = w - 58, plotH = h - 22;
   function toY(p) { return plotH - ((p - minP) / (maxP - minP)) * (plotH - 12) - 6; }
-  ctx.strokeStyle = '#262B33'; ctx.lineWidth = 1; ctx.fillStyle = '#5E6673'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+
+  ctx.strokeStyle = '#262B33';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#5E6673';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+
   for (var i = 0; i <= 3; i++) {
-    var val = minP + ((maxP - minP) * i) / 3; var y = toY(val);
-    ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(plotW, y); ctx.stroke();
+    var val = minP + ((maxP - minP) * i) / 3;
+    var y = toY(val);
+    ctx.beginPath();
+    ctx.moveTo(6, y);
+    ctx.lineTo(plotW, y);
+    ctx.stroke();
     ctx.fillText(Math.round(val).toString(), w - 6, y + 3);
   }
-  var ty = toY(target); ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = '#5E6673';
-  ctx.beginPath(); ctx.moveTo(6, ty); ctx.lineTo(plotW, ty); ctx.stroke(); ctx.restore();
-  ctx.strokeStyle = '#F7931A'; ctx.lineWidth = 2; ctx.beginPath();
+
+  var targetY = toY(target);
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#5E6673';
+  ctx.beginPath();
+  ctx.moveTo(6, targetY);
+  ctx.lineTo(plotW, targetY);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#2B3139';
+  ctx.fillRect(w - 54, targetY - 8, 50, 15);
+  ctx.fillStyle = '#EAECEF';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('Target ↓', w - 8, targetY + 3);
+
+  ctx.strokeStyle = '#F7931A';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
   var maxPts = Math.max(hist.length - 1, 1);
   hist.forEach(function(pt, idx) {
-    var x = 6 + (idx / maxPts) * (plotW - 14); var y = toY(pt.price);
+    var x = 6 + (idx / maxPts) * (plotW - 14);
+    var y = toY(pt.price);
     if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
+
   var last = hist[hist.length - 1];
   if (last) {
-    var lx = 6 + ((hist.length - 1) / maxPts) * (plotW - 14); var ly = toY(last.price);
-    ctx.fillStyle = '#F7931A'; ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2); ctx.fill();
+    var lx = 6 + ((hist.length - 1) / maxPts) * (plotW - 14);
+    var ly = toY(last.price);
+    ctx.fillStyle = '#F7931A';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#5E6673';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  if (hist.length > 0) {
+    var idxs = [0, Math.floor(hist.length / 2), hist.length - 1];
+    idxs.forEach(function(i, pos) {
+      if (hist[i] && hist[i].time) {
+        var x = pos === 0 ? 32 : pos === 1 ? plotW / 2 : plotW - 24;
+        ctx.fillText(hist[i].time, x, h - 4);
+      }
+    });
   }
   ctx.restore();
 }
 
 setInterval(function() {
-  var ts = APP.market.expiration_ts; if (!ts) return;
+  var ts = state.market.expiration_ts;
+  if (!ts) return;
   var rem = Math.max(0, Math.floor(ts - Date.now() / 1000));
-  $('countdown').textContent = String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
+  var mm = String(Math.floor(rem / 60)).padStart(2, '0');
+  var ss = String(rem % 60).padStart(2, '0');
+  $('countdown').textContent = mm + ':' + ss;
 }, 200);
 
 function setSide(side) {
-  APP.side = side;
-  $('tabBuy').className = 'side-tab' + (side === 'BUY' ? ' active buy' : '');
-  $('tabSell').className = 'side-tab' + (side === 'SELL' ? ' active sell' : '');
-  $('submitBtn').className = 'submit-btn' + (side === 'SELL' ? ' sell-mode' : '');
-  $('amountTitleLabel').textContent = side === 'BUY' ? 'USDT Amount' : 'Shares to Sell';
-  $('toWinLabel').textContent = side === 'BUY' ? 'To Win' : 'Est. Receive';
-  updateSubmitLabel(); renderAll();
+  state.side = side;
+  var tabBuy = $('tabBuy'), tabSell = $('tabSell');
+  var btn = $('submitBtn');
+  var amtLbl = $('amountTitleLabel'), winLbl = $('toWinLabel'), qRow = $('quickBtnsRow');
+
+  if (side === 'BUY') {
+    tabBuy.className = 'side-tab active buy';
+    tabSell.className = 'side-tab';
+    btn.classList.remove('sell-mode');
+    amtLbl.textContent = state.orderType === 'LIMIT' ? 'Shares Amount' : 'USDT Amount';
+    winLbl.textContent = 'To Win';
+    qRow.innerHTML = '<button class="q-btn" onclick="quickAmount(1)">$1</button><button class="q-btn" onclick="quickAmount(5)">$5</button><button class="q-btn" onclick="quickAmount(10)">$10</button><button class="q-btn" onclick="quickAmount(50)">$50</button>';
+  } else {
+    tabBuy.className = 'side-tab';
+    tabSell.className = 'side-tab active sell';
+    btn.classList.add('sell-mode');
+    amtLbl.textContent = 'Shares to Sell';
+    winLbl.textContent = 'Est. Receive';
+    qRow.innerHTML = '<button class="q-btn" onclick="quickSellPct(0.25)">25%</button><button class="q-btn" onclick="quickSellPct(0.50)">50%</button><button class="q-btn" onclick="quickSellPct(0.75)">75%</button><button class="q-btn" onclick="quickSellPct(1.00)">100%</button>';
+  }
+  updateSubmitLabel();
+  updateLiveUI();
 }
+
+function toggleTypeMenu() { $('typeDropdown').classList.toggle('show'); }
+
+function setOrderType(type) {
+  state.orderType = type;
+  $('typeDropdown').classList.remove('show');
+  $('orderTypeLabel').textContent = type === 'MARKET' ? 'Market' : 'Limit';
+  $('optMarket').classList.toggle('selected', type === 'MARKET');
+  $('optLimit').classList.toggle('selected', type === 'LIMIT');
+  var limitRow = $('limitRow');
+  if (type === 'LIMIT') {
+    limitRow.classList.add('show');
+    var curPct = Math.round((state.outcome === 'UP' ? state.market.up_ask : state.market.down_ask) * 100);
+    $('limitPriceInput').value = curPct || 50;
+  } else {
+    limitRow.classList.remove('show');
+  }
+  setSide(state.side);
+}
+
 function setOutcome(out) {
-  APP.outcome = out;
+  state.outcome = out;
   $('btnUp').classList.toggle('selected', out === 'UP');
   $('btnDown').classList.toggle('selected', out === 'DOWN');
-  updateSubmitLabel(); renderAll();
+  if (state.orderType === 'LIMIT') {
+    var curPct = Math.round((out === 'UP' ? state.market.up_ask : state.market.down_ask) * 100);
+    $('limitPriceInput').value = curPct || 50;
+  }
+  updateSubmitLabel();
+  updateLiveUI();
 }
+
 function updateSubmitLabel() {
-  $('submitBtn').textContent = (APP.side === 'BUY' ? 'Buy ' : 'Sell ') + (APP.outcome === 'UP' ? 'Up' : 'Down');
+  var action = state.side === 'BUY' ? 'Buy' : 'Sell';
+  var dir = state.outcome === 'UP' ? 'Up' : 'Down';
+  $('submitBtn').textContent = action + ' ' + dir;
 }
-function quickAmount(v) { $('amountInput').value = v; recalcQuote(); }
+
+function toggleOrderBook() { $('obContent').classList.toggle('open'); }
+
+function pickObPrice(cents) {
+  if (state.orderType !== 'LIMIT') setOrderType('LIMIT');
+  $('limitPriceInput').value = cents;
+  recalcQuote();
+}
+
+function quickAmount(val) { $('amountInput').value = val; recalcQuote(); }
+
+function quickSellPct(pct) {
+  var pos = getActivePosition(state.outcome);
+  var avail = pos ? pos.shares : 0;
+  $('amountInput').value = (avail * pct).toFixed(2);
+  recalcQuote();
+}
+
 function setMaxAmount() {
-  if (APP.side === 'BUY') $('amountInput').value = APP.wallet.balance.toFixed(2);
-  else {
-    var pos = (APP.wallet.positions || []).find(function(p){ return p.outcome === APP.outcome && p.round_id === APP.market.round_id; });
-    $('amountInput').value = pos ? pos.shares.toFixed(2) : '0';
+  if (state.side === 'BUY') {
+    if (state.orderType === 'MARKET') {
+      $('amountInput').value = state.wallet.balance.toFixed(2);
+    } else {
+      var lp = Math.max(0.01, (parseFloat($('limitPriceInput').value) || 50) / 100);
+      $('amountInput').value = Math.floor((state.wallet.balance / lp) * 100) / 100;
+    }
+  } else {
+    quickSellPct(1.0);
   }
   recalcQuote();
 }
+
+function getActivePosition(outcome) {
+  return (state.wallet.positions || []).find(function(p) {
+    return p.outcome === outcome && p.round_id === state.market.round_id && p.shares > 0.001;
+  });
+}
+
 function recalcQuote() {
-  var amt = parseFloat($('amountInput').value) || 0;
-  if (amt <= 0) { $('toWinValue').textContent = '--'; return; }
-  var price = APP.outcome === 'UP' ? APP.market.up_ask : APP.market.down_ask;
-  if (APP.side === 'BUY') {
-    var shares = (amt * 0.998) / (price || 0.5);
-    $('toWinValue').textContent = '$' + fmt(shares);
+  var rawAmt = parseFloat($('amountInput').value) || 0;
+  var toWinEl = $('toWinValue');
+  var costTxt = $('estCostText');
+  var sharesTxt = $('estSharesText');
+  var multTxt = $('estMultText');
+
+  if (rawAmt <= 0) {
+    toWinEl.textContent = '--';
+    costTxt.textContent = '- USDT';
+    sharesTxt.textContent = '- Shares';
+    multTxt.textContent = '-x';
+    return;
+  }
+
+  var fee = state.market.fee_rate || 0.002;
+  var ob = (state.market.orderbook && state.market.orderbook[state.outcome]) || { bids: [], asks: [] };
+
+  if (state.side === 'BUY') {
+    if (state.orderType === 'MARKET') {
+      var remUsdt = rawAmt * (1 - fee);
+      var totalShares = 0;
+      var asks = ob.asks.length ? ob.asks : [{ price: state.outcome === 'UP' ? state.market.up_ask : state.market.down_ask, size: 10000 }];
+      for (var i = 0; i < asks.length; i++) {
+        var lvl = asks[i];
+        if (remUsdt <= 0) break;
+        var lvlCost = lvl.price * lvl.size;
+        if (remUsdt >= lvlCost) { totalShares += lvl.size; remUsdt -= lvlCost; }
+        else { totalShares += remUsdt / lvl.price; remUsdt = 0; }
+      }
+      var mult = rawAmt > 0 ? (totalShares / rawAmt) : 0;
+      toWinEl.textContent = '$' + fmtMoney(totalShares);
+      costTxt.textContent = fmtMoney(rawAmt) + ' USDT';
+      sharesTxt.textContent = totalShares.toFixed(2) + ' Shares';
+      multTxt.textContent = mult.toFixed(2) + 'x';
+    } else {
+      var lp = Math.min(0.99, Math.max(0.01, (parseFloat($('limitPriceInput').value) || 50) / 100));
+      var cost = rawAmt * lp;
+      var netShares = rawAmt * (1 - fee * 0.5);
+      var mult2 = cost > 0 ? (netShares / cost) : 0;
+      toWinEl.textContent = '$' + fmtMoney(netShares);
+      costTxt.textContent = fmtMoney(cost) + ' USDT';
+      sharesTxt.textContent = netShares.toFixed(2) + ' Shares';
+      multTxt.textContent = mult2.toFixed(2) + 'x';
+    }
   } else {
-    $('toWinValue').textContent = '$' + fmt(amt * price * 0.998);
+    var remShares = rawAmt;
+    var totalUsdt = 0;
+    if (state.orderType === 'MARKET') {
+      var bids = ob.bids.length ? ob.bids : [{ price: state.outcome === 'UP' ? state.market.up_bid : state.market.down_bid, size: 10000 }];
+      for (var j = 0; j < bids.length; j++) {
+        var lvlB = bids[j];
+        if (remShares <= 0) break;
+        var take = Math.min(remShares, lvlB.size);
+        totalUsdt += take * lvlB.price;
+        remShares -= take;
+      }
+      totalUsdt *= (1 - fee);
+    } else {
+      var lp2 = Math.min(0.99, Math.max(0.01, (parseFloat($('limitPriceInput').value) || 50) / 100));
+      totalUsdt = rawAmt * lp2 * (1 - fee * 0.5);
+    }
+    toWinEl.textContent = '$' + fmtMoney(totalUsdt);
+    costTxt.textContent = fmtMoney(totalUsdt) + ' USDT';
+    sharesTxt.textContent = rawAmt.toFixed(2) + ' Shares';
+    multTxt.textContent = '-';
   }
 }
+
 function submitOrder() {
   var amt = parseFloat($('amountInput').value) || 0;
-  if (amt <= 0) { toast('Ingresa un monto válido'); return; }
-  if (!APP.ws || APP.ws.readyState !== 1) { toast('Sin conexión al servidor'); return; }
-  APP.ws.send(JSON.stringify({ action: 'PLACE_ORDER', side: APP.side, order_type: 'MARKET', outcome: APP.outcome, amount: amt, limit_price: 0, slippage_pct: 10 }));
-  $('amountInput').value = ''; recalcQuote();
+  if (amt <= 0) { showToast('Ingresa un monto válido'); return; }
+  if (!ws || ws.readyState !== 1) { showToast('Sin conexión con el servidor'); return; }
+  var limitPrice = (parseFloat($('limitPriceInput').value) || 50) / 100;
+  ws.send(JSON.stringify({
+    action: 'PLACE_ORDER',
+    side: state.side,
+    order_type: state.orderType,
+    outcome: state.outcome,
+    amount: amt,
+    limit_price: limitPrice,
+    slippage_pct: state.slippagePct
+  }));
+  $('amountInput').value = '';
+  recalcQuote();
 }
+
+function closePositionNow(outcome) {
+  var pos = getActivePosition(outcome);
+  if (!pos || !ws) return;
+  ws.send(JSON.stringify({
+    action: 'PLACE_ORDER', side: 'SELL', order_type: 'MARKET',
+    outcome: outcome, amount: pos.shares, limit_price: 0, slippage_pct: state.slippagePct
+  }));
+}
+
+function cancelOpenOrder(orderId) {
+  if (!ws) return;
+  ws.send(JSON.stringify({ action: 'CANCEL_ORDER', order_id: orderId }));
+}
+
+function resetPracticeBalance() {
+  if (!ws) return;
+  ws.send(JSON.stringify({ action: 'RESET_WALLET' }));
+}
+
 function switchTab(tab) {
-  APP.activeTab = tab;
-  ['positions','closed','balance'].forEach(function(t) { $('ptab-' + t).classList.toggle('active', t === tab); });
+  state.activeTab = tab;
+  ['positions', 'orders', 'closed', 'balance'].forEach(function(t) {
+    $('ptab-' + t).classList.toggle('active', t === tab);
+  });
   renderPortfolio();
 }
+
 function renderPortfolio() {
+  var positions = state.wallet.positions || [];
+  var orders = state.wallet.open_orders || [];
+  var closed = state.wallet.closed || [];
+
+  $('posCount').textContent = positions.length;
+  $('ordCount').textContent = orders.length;
+
   var box = $('portfolioBody');
-  $('posCount').textContent = (APP.wallet.positions || []).length;
-  if (APP.activeTab === 'positions') {
-    var list = APP.wallet.positions || [];
-    if (!list.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay posiciones</div>'; return; }
-    box.innerHTML = list.map(function(p) {
-      var mark = p.outcome === 'UP' ? APP.market.up_bid : APP.market.down_bid;
-      var val = p.shares * mark, pnl = val - p.cost;
-      var color = pnl >= 0 ? 'var(--green)' : 'var(--red)';
-      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (p.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + p.outcome + '</span> <strong style="margin-left:6px">' + (p.round_label || 'Live') + '</strong></div><span style="color:' + color + ';font-weight:700;font-size:12px">' + (pnl >= 0 ? '+' : '') + '$' + fmt(pnl) + '</span></div><div class="pos-grid"><div><div style="font-size:11px;color:var(--text-secondary)">Shares</div><strong>' + p.shares.toFixed(2) + '</strong></div><div><div style="font-size:11px;color:var(--text-secondary)">Avg</div><strong>' + Math.round(p.avg_price * 100) + '&#162;</strong></div><div><div style="font-size:11px;color:var(--text-secondary)">Value</div><strong>$' + fmt(val) + '</strong></div></div></div>';
+  if (state.activeTab === 'positions') {
+    if (!positions.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No active positions in this round</div>';
+      return;
+    }
+    box.innerHTML = positions.map(function(p) {
+      var mark = p.outcome === 'UP' ? state.market.up_bid : state.market.down_bid;
+      var curVal = p.shares * mark;
+      var pnl = curVal - p.cost;
+      var pnlPct = p.cost > 0 ? (pnl / p.cost) * 100 : 0;
+      var pnlColor = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (p.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + p.outcome + '</span><strong style="margin-left:6px;font-size:13px">BTC 5m (' + (p.round_label || 'Live') + ')</strong></div><span style="color:' + pnlColor + ';font-weight:700;font-size:12px">' + (pnl >= 0 ? '+' : '') + '$' + fmtMoney(pnl) + ' (' + pnlPct.toFixed(1) + '%)</span></div><div class="pos-grid"><div><div style="color:var(--text-secondary);font-size:11px">Shares</div><strong>' + p.shares.toFixed(2) + '</strong></div><div><div style="color:var(--text-secondary);font-size:11px">Avg Price</div><strong>' + Math.round(p.avg_price * 100) + '&#162;</strong></div><div><div style="color:var(--text-secondary);font-size:11px">To Win</div><strong style="color:var(--green)">$' + fmtMoney(p.shares) + '</strong></div></div><button class="pos-action-btn" onclick="closePositionNow(\'' + p.outcome + '\')">Cash Out / Sell @ ' + Math.round(mark * 100) + '&#162; ($' + fmtMoney(curVal) + ')</button></div>';
     }).join('');
-  } else if (APP.activeTab === 'closed') {
-    var list2 = (APP.wallet.closed || []).slice().reverse();
-    if (!list2.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No hay rondas cerradas</div>'; return; }
-    box.innerHTML = list2.map(function(c) {
-      var color = c.pnl >= 0 ? 'var(--green)' : 'var(--red)';
-      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (c.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + c.outcome + '</span> <strong style="margin-left:6px;font-size:12px">' + c.round_label + '</strong></div><span style="color:' + color + ';font-weight:700;font-size:12px">' + (c.pnl >= 0 ? '+' : '') + '$' + fmt(c.pnl) + '</span></div><div style="font-size:11px;color:var(--text-secondary)">' + c.detail + '</div></div>';
+  } else if (state.activeTab === 'orders') {
+    if (!orders.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No open limit orders</div>';
+      return;
+    }
+    box.innerHTML = orders.map(function(o) {
+      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (o.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + o.side + ' ' + o.outcome + '</span><strong style="margin-left:6px;font-size:13px">Limit @ ' + Math.round(o.limit_price * 100) + '&#162;</strong></div><button class="max-btn" onclick="cancelOpenOrder(\'' + o.id + '\')">Cancel</button></div><div style="font-size:12px;color:var(--text-secondary)">Shares: <strong style="color:var(--text-primary)">' + o.shares.toFixed(2) + '</strong> | Locked: <strong style="color:var(--text-primary)">$' + fmtMoney(o.locked_usdt) + '</strong></div></div>';
     }).join('');
-  } else {
-    box.innerHTML = '<div class="pos-card"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--text-secondary)">Balance</span><strong>' + fmt(APP.wallet.balance) + ' USDT</strong></div><button class="q-btn" style="width:100%" onclick="resetBalance()">Reset a 137.46 USDT</button></div>';
+  } else if (state.activeTab === 'closed') {
+    if (!closed.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px 0;font-size:12px">No settled rounds yet</div>';
+      return;
+    }
+    box.innerHTML = closed.slice().reverse().map(function(c) {
+      return '<div class="pos-card"><div class="pos-top"><div><span class="' + (c.outcome === 'UP' ? 'badge-up' : 'badge-down') + '">' + c.outcome + '</span><strong style="margin-left:6px;font-size:12px">' + c.round_label + '</strong></div><span style="color:' + (c.pnl >= 0 ? 'var(--green)' : 'var(--red)') + ';font-weight:700;font-size:12px">' + (c.pnl >= 0 ? '+' : '') + '$' + fmtMoney(c.pnl) + '</span></div><div style="font-size:11px;color:var(--text-secondary)">' + c.detail + '</div></div>';
+    }).join('');
+  } else if (state.activeTab === 'balance') {
+    var locked = orders.reduce(function(acc, o) { return acc + (o.locked_usdt || 0); }, 0);
+    box.innerHTML = '<div class="pos-card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--text-secondary)">Available Balance</span><strong>' + fmtMoney(state.wallet.balance) + ' USDT</strong></div><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--text-secondary)">In Open Orders</span><strong>' + fmtMoney(locked) + ' USDT</strong></div><button class="pos-action-btn" onclick="resetPracticeBalance()">Reset Practice Balance (137.46 USDT)</button></div>';
   }
 }
-function resetBalance() {
-  if (!APP.ws) return;
-  APP.ws.send(JSON.stringify({ action: 'RESET_WALLET' }));
+
+function selectFutureRound(offset) { showToast('Mostrando ronda activa en tiempo real'); }
+
+function setSlippage(pct, isAuto) {
+  state.slippagePct = pct;
+  state.slippageAuto = isAuto;
+  $('slippageLabel').textContent = isAuto ? 'Auto | ' + pct + '%' : pct + '%';
+  closeModal('slippageModal');
+}
+
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+function toggleFav(el) { el.textContent = el.textContent === '☆' ? '★' : '☆'; el.style.color = '#F0B90B'; }
+
+var toastTimer = null;
+function showToast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2800);
 }
 
 window.addEventListener('DOMContentLoaded', function() {
   diag('Iniciando', 'conectando...');
   connectWS();
+  startWatchdog();
 });
 </script>
 </body>
