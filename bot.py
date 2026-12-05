@@ -11,7 +11,6 @@ import websockets
 INITIAL_BALANCE = 137.46
 FEE_RATE = 0.002
 
-# Wallet en memoria (Render borra el disco en cada redeploy)
 wallet = {
     "balance": INITIAL_BALANCE,
     "positions": [],
@@ -63,8 +62,8 @@ async def fetch_candle_open(session, start_ts):
                 data = await resp.json()
                 if data and len(data) > 0:
                     return float(data[0][1])
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[candle] error: {e}")
     return 0.0
 
 def norm_cdf(x):
@@ -103,11 +102,14 @@ def compute_real_prediction_book(spot, target, rem_sec):
     return up_ask, up_bid, dn_ask, dn_bid, ob
 
 async def binance_spot_stream():
-    ws_url = "wss://stream.binance.com:9443/ws/btcusdt@trade"
+    # Endpoint público de datos (más permisivo con IPs de datacenter como Render)
+    ws_url = "wss://data-stream.binance.vision/ws/btcusdt@trade"
     async with aiohttp.ClientSession() as session:
         while True:
             try:
-                async with websockets.connect(ws_url, ping_interval=20) as ws:
+                print(f"[spot] conectando a {ws_url} ...")
+                async with websockets.connect(ws_url, ping_interval=20, open_timeout=15) as ws:
+                    print("[spot] ✅ conectado a Binance")
                     async for raw in ws:
                         msg = json.loads(raw)
                         price = float(msg.get("p", 0))
@@ -126,6 +128,7 @@ async def binance_spot_stream():
                             market_state["expiration_ts"] = end_ts
                             market_state["expiration_str"] = exp_str
                             market_state["history"] = []
+                            print(f"[spot] nueva ronda {round_id}, target={market_state['price_to_beat']:.2f}")
 
                         market_state["current_price"] = price
                         t_str = datetime.fromtimestamp(now_ts).strftime("%H:%M:%S")
@@ -147,8 +150,8 @@ async def binance_spot_stream():
                         market_state["down_bid"] = db
                         market_state["orderbook"] = ob
             except Exception as e:
-                print(f"[spot] reconectando: {e}")
-                await asyncio.sleep(2)
+                print(f"[spot] ❌ reconectando en 3s: {type(e).__name__}: {e}")
+                await asyncio.sleep(3)
 
 async def broadcast(payload):
     if not clients:
@@ -370,6 +373,7 @@ async def handle_ws(request):
     ws = web.WebSocketResponse()
     await ws.prepare(request)
     clients.add(ws)
+    print(f"[ws] cliente conectado, total={len(clients)}")
     try:
         await ws.send_str(json.dumps({"type": "TICK", "market": market_state, "wallet": wallet}))
     except (ConnectionResetError, RuntimeError):
@@ -409,6 +413,7 @@ async def handle_ws(request):
                         pass
     finally:
         clients.discard(ws)
+        print(f"[ws] cliente desconectado, total={len(clients)}")
     return ws
 
 async def handle_health(request):
