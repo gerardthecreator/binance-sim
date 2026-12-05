@@ -50,20 +50,15 @@ def get_round_window(now_ts=None):
 
 async def fetch_candle_open(session, start_ts):
     url = "https://api.binance.com/api/v3/klines"
-    params = {
-        "symbol": "BTCUSDT",
-        "interval": "5m",
-        "startTime": start_ts * 1000,
-        "limit": 1
-    }
+    params = {"symbol": "BTCUSDT", "interval": "5m", "startTime": start_ts * 1000, "limit": 1}
     try:
         async with session.get(url, params=params, timeout=5) as resp:
             if resp.status == 200:
                 data = await resp.json()
                 if data and len(data) > 0:
                     return float(data[0][1])
-    except Exception as e:
-        print(f"[candle] error: {e}")
+    except Exception:
+        pass
     return 0.0
 
 def norm_cdf(x):
@@ -72,19 +67,16 @@ def norm_cdf(x):
 def compute_real_prediction_book(spot, target, rem_sec):
     if target <= 0 or spot <= 0:
         return 0.50, 0.49, 0.50, 0.49, {"UP": {"bids": [], "asks": []}, "DOWN": {"bids": [], "asks": []}}
-
     t_years = max(rem_sec, 0.5) / 31536000.0
     sigma = 0.58
     d2 = math.log(spot / target) / (sigma * math.sqrt(t_years))
     fair_up = min(0.99, max(0.01, norm_cdf(d2)))
     fair_dn = max(0.01, min(0.99, 1.0 - fair_up))
-
     spread = 0.01
     up_ask = min(0.99, max(0.01, round(fair_up + spread / 2, 2)))
     up_bid = min(0.98, max(0.01, round(up_ask - spread, 2)))
     dn_ask = min(0.99, max(0.01, round(fair_dn + spread / 2, 2)))
     dn_bid = min(0.98, max(0.01, round(dn_ask - spread, 2)))
-
     def build_levels(best_bid, best_ask):
         bids, asks = [], []
         sizes = [120.0, 280.0, 540.0, 950.0, 1800.0]
@@ -94,31 +86,23 @@ def compute_real_prediction_book(spot, target, rem_sec):
             bids.append({"price": bp, "size": sz})
             asks.append({"price": ap, "size": sz})
         return {"bids": bids, "asks": asks}
-
-    ob = {
-        "UP": build_levels(up_bid, up_ask),
-        "DOWN": build_levels(dn_bid, dn_ask)
-    }
-    return up_ask, up_bid, dn_ask, dn_bid, ob
+    return up_ask, up_bid, dn_ask, dn_bid, {"UP": build_levels(up_bid, up_ask), "DOWN": build_levels(dn_bid, dn_ask)}
 
 async def binance_spot_stream():
-    # Endpoint público de datos (más permisivo con IPs de datacenter como Render)
     ws_url = "wss://data-stream.binance.vision/ws/btcusdt@trade"
     async with aiohttp.ClientSession() as session:
         while True:
             try:
-                print(f"[spot] conectando a {ws_url} ...")
+                print(f"[spot] conectando a {ws_url} ...", flush=True)
                 async with websockets.connect(ws_url, ping_interval=20, open_timeout=15) as ws:
-                    print("[spot] ✅ conectado a Binance")
+                    print("[spot] ✅ conectado a Binance", flush=True)
                     async for raw in ws:
                         msg = json.loads(raw)
                         price = float(msg.get("p", 0))
                         if price <= 0:
                             continue
-
                         now_ts = time.time()
                         start_ts, end_ts, exp_str, round_id = get_round_window(now_ts)
-
                         if market_state["round_id"] != round_id:
                             if market_state["round_id"] != "" and market_state["price_to_beat"] > 0:
                                 await settle_round(market_state["round_id"], market_state["price_to_beat"], price)
@@ -128,8 +112,7 @@ async def binance_spot_stream():
                             market_state["expiration_ts"] = end_ts
                             market_state["expiration_str"] = exp_str
                             market_state["history"] = []
-                            print(f"[spot] nueva ronda {round_id}, target={market_state['price_to_beat']:.2f}")
-
+                            print(f"[spot] nueva ronda {round_id}, target={market_state['price_to_beat']:.2f}", flush=True)
                         market_state["current_price"] = price
                         t_str = datetime.fromtimestamp(now_ts).strftime("%H:%M:%S")
                         hist = market_state["history"]
@@ -139,18 +122,15 @@ async def binance_spot_stream():
                                 hist.pop(0)
                         else:
                             hist[-1]["price"] = price
-
                         rem = max(0.0, end_ts - now_ts)
-                        ua, ub, da, db, ob = compute_real_prediction_book(
-                            price, market_state["price_to_beat"], rem
-                        )
+                        ua, ub, da, db, ob = compute_real_prediction_book(price, market_state["price_to_beat"], rem)
                         market_state["up_ask"] = ua
                         market_state["up_bid"] = ub
                         market_state["down_ask"] = da
                         market_state["down_bid"] = db
                         market_state["orderbook"] = ob
             except Exception as e:
-                print(f"[spot] ❌ reconectando en 3s: {type(e).__name__}: {e}")
+                print(f"[spot] ❌ reconectando en 3s: {type(e).__name__}: {e}", flush=True)
                 await asyncio.sleep(3)
 
 async def broadcast(payload):
@@ -217,7 +197,6 @@ def execute_order(data):
     slippage_pct = float(data.get("slippage_pct", 10))
     rid = market_state["round_id"]
     rlabel = market_state["expiration_str"][-8:-3]
-
     if side == "BUY":
         if otype == "MARKET":
             if amount > wallet["balance"] + 1e-6:
@@ -234,21 +213,14 @@ def execute_order(data):
                 pos["shares"] = total_sh
                 pos["cost"] = total_cost
             else:
-                wallet["positions"].append({
-                    "round_id": rid, "round_label": rlabel, "outcome": outcome,
-                    "shares": shares, "avg_price": avg_p, "cost": amount
-                })
+                wallet["positions"].append({"round_id": rid, "round_label": rlabel, "outcome": outcome, "shares": shares, "avg_price": avg_p, "cost": amount})
             return f"Buy {outcome} Filled: {shares:.2f} Shares @ {round(avg_p*100)}¢"
         else:
             locked = round(amount * limit_price, 4)
             if locked > wallet["balance"] + 1e-6:
                 return "Saldo insuficiente para orden Limit"
             wallet["balance"] = round(wallet["balance"] - locked, 4)
-            wallet["open_orders"].append({
-                "id": f"ord-{int(time.time()*1000)}", "round_id": rid, "round_label": rlabel,
-                "side": "BUY", "outcome": outcome, "shares": amount,
-                "limit_price": limit_price, "locked_usdt": locked
-            })
+            wallet["open_orders"].append({"id": f"ord-{int(time.time()*1000)}", "round_id": rid, "round_label": rlabel, "side": "BUY", "outcome": outcome, "shares": amount, "limit_price": limit_price, "locked_usdt": locked})
             return f"Buy Limit colocada: {amount:.2f} {outcome} @ {round(limit_price*100)}¢"
     else:
         pos = next((p for p in wallet["positions"] if p["round_id"] == rid and p["outcome"] == outcome), None)
@@ -266,17 +238,10 @@ def execute_order(data):
             if pos["shares"] <= 0.001:
                 wallet["positions"].remove(pos)
             wallet["balance"] = round(wallet["balance"] + net_usdt, 4)
-            wallet["closed"].append({
-                "outcome": outcome, "round_label": f"{rlabel} (Early Sell)",
-                "pnl": pnl, "detail": f"Vendidas {amount:.2f} Shares por ${net_usdt:.2f}"
-            })
+            wallet["closed"].append({"outcome": outcome, "round_label": f"{rlabel} (Early Sell)", "pnl": pnl, "detail": f"Vendidas {amount:.2f} Shares por ${net_usdt:.2f}"})
             return f"Sell {outcome} Filled: +${net_usdt:.2f} USDT"
         else:
-            wallet["open_orders"].append({
-                "id": f"ord-{int(time.time()*1000)}", "round_id": rid, "round_label": rlabel,
-                "side": "SELL", "outcome": outcome, "shares": amount,
-                "limit_price": limit_price, "locked_usdt": 0.0
-            })
+            wallet["open_orders"].append({"id": f"ord-{int(time.time()*1000)}", "round_id": rid, "round_label": rlabel, "side": "SELL", "outcome": outcome, "shares": amount, "limit_price": limit_price, "locked_usdt": 0.0})
             return f"Sell Limit colocada: {amount:.2f} {outcome} @ {round(limit_price*100)}¢"
 
 async def check_limit_orders():
@@ -296,10 +261,7 @@ async def check_limit_orders():
                         pos["cost"] += o["locked_usdt"]
                         pos["avg_price"] = pos["cost"] / pos["shares"]
                     else:
-                        wallet["positions"].append({
-                            "round_id": rid, "round_label": o["round_label"], "outcome": o["outcome"],
-                            "shares": net_sh, "avg_price": o["limit_price"], "cost": o["locked_usdt"]
-                        })
+                        wallet["positions"].append({"round_id": rid, "round_label": o["round_label"], "outcome": o["outcome"], "shares": net_sh, "avg_price": o["limit_price"], "cost": o["locked_usdt"]})
                     wallet["open_orders"].remove(o)
                     filled.append(f"Limit Filled: {net_sh:.2f} {o['outcome']} @ {round(o['limit_price']*100)}¢")
             else:
@@ -315,17 +277,14 @@ async def check_limit_orders():
                         if pos["shares"] <= 0.001:
                             wallet["positions"].remove(pos)
                         wallet["balance"] = round(wallet["balance"] + net_usdt, 4)
-                        wallet["closed"].append({
-                            "outcome": o["outcome"], "round_label": f"{o['round_label']} (Limit Sell)",
-                            "pnl": net_usdt - cost_sold, "detail": f"Limit Sell ejecutada @ {round(o['limit_price']*100)}¢"
-                        })
+                        wallet["closed"].append({"outcome": o["outcome"], "round_label": f"{o['round_label']} (Limit Sell)", "pnl": net_usdt - cost_sold, "detail": f"Limit Sell ejecutada @ {round(o['limit_price']*100)}¢"})
                     wallet["open_orders"].remove(o)
                     filled.append(f"Sell Limit Filled @ {round(o['limit_price']*100)}¢")
         if filled:
             for msg in filled:
                 await broadcast({"type": "ORDER_RESULT", "message": msg, "wallet": wallet})
     except Exception as e:
-        print(f"[check_limit_orders] error: {e}")
+        print(f"[check_limit_orders] error: {e}", flush=True)
 
 async def settle_round(old_rid, target_price, final_price):
     winner = "UP" if final_price >= target_price else "DOWN"
@@ -334,7 +293,6 @@ async def settle_round(old_rid, target_price, final_price):
             if o["side"] == "BUY":
                 wallet["balance"] = round(wallet["balance"] + o["locked_usdt"], 4)
             wallet["open_orders"].remove(o)
-
     settled_msgs = []
     for pos in list(wallet["positions"]):
         if pos["round_id"] == old_rid:
@@ -342,12 +300,7 @@ async def settle_round(old_rid, target_price, final_price):
             payout = pos["shares"] * 1.0 if won else 0.0
             pnl = payout - pos["cost"]
             wallet["balance"] = round(wallet["balance"] + payout, 4)
-            wallet["closed"].append({
-                "outcome": pos["outcome"],
-                "round_label": f"{pos['round_label']} ({winner} Won)",
-                "pnl": pnl,
-                "detail": f"Target ${target_price:,.2f} -> Close ${final_price:,.2f}"
-            })
+            wallet["closed"].append({"outcome": pos["outcome"], "round_label": f"{pos['round_label']} ({winner} Won)", "pnl": pnl, "detail": f"Target ${target_price:,.2f} -> Close ${final_price:,.2f}"})
             wallet["positions"].remove(pos)
             settled_msgs.append(f"Ronda cerrada ({winner}): {'+' if pnl>=0 else ''}${pnl:.2f} USDT")
     for m in settled_msgs:
@@ -361,10 +314,22 @@ async def broadcaster_loop():
             await broadcast({"type": "TICK", "market": market_state, "wallet": wallet})
             n += 1
             if n % 40 == 0:
-                print(f"[bcast] tick {n}, clients={len(clients)}, price={market_state['current_price']:.2f}")
+                print(f"[bcast] tick {n}, clients={len(clients)}, price={market_state['current_price']:.2f}", flush=True)
         except Exception as e:
-            print(f"[broadcast] error: {e}")
+            print(f"[broadcast] error: {e}", flush=True)
         await asyncio.sleep(0.25)
+
+# ===================== CORS =====================
+@web.middleware
+async def cors_middleware(request, handler):
+    if request.method == "OPTIONS":
+        response = web.Response(status=204)
+    else:
+        response = await handler(request)
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    return response
 
 async def handle_index(request):
     return web.FileResponse("index.html")
@@ -373,7 +338,7 @@ async def handle_ws(request):
     ws = web.WebSocketResponse()
     await ws.prepare(request)
     clients.add(ws)
-    print(f"[ws] cliente conectado, total={len(clients)}")
+    print(f"[ws] cliente conectado, total={len(clients)}", flush=True)
     try:
         await ws.send_str(json.dumps({"type": "TICK", "market": market_state, "wallet": wallet}))
     except (ConnectionResetError, RuntimeError):
@@ -413,7 +378,7 @@ async def handle_ws(request):
                         pass
     finally:
         clients.discard(ws)
-        print(f"[ws] cliente desconectado, total={len(clients)}")
+        print(f"[ws] cliente desconectado, total={len(clients)}", flush=True)
     return ws
 
 async def handle_health(request):
@@ -428,7 +393,7 @@ async def cleanup_background_tasks(app):
     app["bcast_task"].cancel()
 
 def main():
-    app = web.Application()
+    app = web.Application(middlewares=[cors_middleware])
     app.router.add_get("/", handle_index)
     app.router.add_get("/ws", handle_ws)
     app.router.add_get("/health", handle_health)
@@ -436,7 +401,7 @@ def main():
     app.on_startup.append(start_background_tasks)
     app.on_cleanup.append(cleanup_background_tasks)
     port = int(os.environ.get("PORT", 8080))
-    print(f"\n=== BINANCE SIM en puerto {port} ===\n")
+    print(f"\n=== BINANCE SIM en puerto {port} ===\n", flush=True)
     web.run_app(app, host="0.0.0.0", port=port, print=None)
 
 if __name__ == "__main__":
